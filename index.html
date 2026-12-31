@@ -158,6 +158,42 @@
 
   footer{margin-top:22px;text-align:center;font-size:11px;color:#5f6a7f}
   footer a{color:#8b93a8}
+
+  /* ---- v2: modes, photo edit, controls ---- */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#0c1017;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+  .mode-btn{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;padding:9px 6px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s}
+  .mode-btn[aria-selected="true"]{background:linear-gradient(145deg,rgba(139,92,246,.22),rgba(236,72,153,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(139,92,246,.45)}
+  .mode-btn svg{width:16px;height:16px;flex:0 0 auto}
+  .photo{border:1px dashed rgba(255,255,255,.18);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;background:#0c1017;margin-bottom:12px;cursor:pointer;transition:border-color .15s,background .15s}
+  .photo:active{border-color:rgba(139,92,246,.6);background:#0e1220}
+  .photo .pv{width:56px;height:56px;border-radius:11px;object-fit:cover;flex:0 0 auto;background:#141822;display:none}
+  .photo.has .pv{display:block}
+  .photo .ptxt{flex:1;min-width:0}
+  .photo .ptxt b{display:block;font-size:13.5px;font-weight:600}
+  .photo .ptxt span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .photo .x{border:0;background:rgba(255,255,255,.08);color:var(--muted);width:28px;height:28px;border-radius:9px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto;display:none}
+  .photo.has .x{display:block}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .ctl{min-width:0}
+  .ctl.full{grid-column:1 / -1}
+  .ctl label{display:block;font-size:11.5px;color:var(--muted);margin:0 2px 6px}
+  .ctl select,.ctl input{width:100%;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:#0c1017;color:var(--txt);font:inherit;font-size:13.5px;outline:none}
+  .ctl select:focus,.ctl input:focus{border-color:rgba(139,92,246,.6);box-shadow:0 0 0 3px rgba(139,92,246,.14)}
+  .ctl input::placeholder,.ctl textarea::placeholder{color:#5f6a7f}
+  .ctl textarea{min-height:54px;font-size:13.5px;padding:10px 11px}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .cmp figure{margin:0;position:relative}
+  .cmp img{width:100%;border-radius:12px;display:block;background:#0c1017;aspect-ratio:1/1;object-fit:cover}
+  .cmp figcaption{position:absolute;inset-inline-start:8px;bottom:8px;font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff}
+  .grid2{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 10px}
+  .grid2 button{padding:0;border:1px solid var(--line);background:#0c1017;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:1/1}
+  .grid2 button[aria-current="true"]{border-color:rgba(139,92,246,.8);box-shadow:0 0 0 2px rgba(139,92,246,.25)}
+  .grid2 img{width:100%;height:100%;object-fit:cover;display:block}
+  .origrow{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .origbtn{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border:1px solid var(--line);background:#0c1017;border-radius:12px;cursor:pointer;color:var(--muted);font:inherit;font-size:11.5px}
+  .origbtn img{width:38px;height:38px;border-radius:8px;object-fit:cover;display:block}
+  .origbtn[aria-pressed="true"]{border-color:rgba(139,92,246,.7);color:#fff;box-shadow:0 0 0 2px rgba(139,92,246,.2)}
+  .orighint{font-size:11px;color:var(--muted);flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -182,7 +218,28 @@
   </header>
 
   <section class="card">
-    <label class="lbl" for="prompt">وصف الصورة</label>
+    <div class="modes" role="tablist" aria-label="نوع العملية">
+      <button class="mode-btn" id="modeGen" role="tab" aria-selected="true" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3.2l1.55 4.2 4.2 1.55-4.2 1.55L11 14.7 9.45 10.5 5.25 8.95l4.2-1.55z"/><path d="M18 14.4l.85 2.3 2.3.85-2.3.85-.85 2.3-.85-2.3-2.3-.85 2.3-.85z" opacity=".7"/></svg>
+        ولّد من وصف
+      </button>
+      <button class="mode-btn" id="modeEdit" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-.9L20 7.3a2 2 0 0 0-2.8-2.8L5.4 16.3 4 20z"/><path d="M14.8 6.9l2.3 2.3"/></svg>
+        عدّل صورة
+      </button>
+    </div>
+
+    <div class="photo" id="photo" hidden role="button" tabindex="0" aria-label="اختار صورة من معرضك">
+      <img class="pv" id="pv" alt="">
+      <div class="ptxt">
+        <b id="photoTitle">اختار صورة</b>
+        <span id="photoSub">من الكاميرا أو المعرض، وملامحك تفضل زي ما هي</span>
+      </div>
+      <button class="x" id="photoX" type="button" aria-label="شيل الصورة">×</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+
+    <label class="lbl" for="prompt" id="promptLbl">وصف الصورة</label>
     <textarea id="prompt" dir="auto" rows="3" maxlength="900"
       placeholder="مثال: قط يلبس بالطو أبيض في عيادة، إضاءة دافئة، تفاصيل واقعية"></textarea>
 
@@ -195,6 +252,46 @@
       <button class="chip" type="button" aria-pressed="false" data-phrase="movie poster design with bold title text">بوستر بجملة</button>
     </div>
 
+    <div class="controls">
+      <div class="ctl">
+        <label for="ratio">المقاس</label>
+        <select id="ratio">
+          <option value="">تلقائي</option>
+          <option value="1:1">مربع 1:1</option>
+          <option value="3:4">طولي 3:4</option>
+          <option value="4:3">عرضي 4:3</option>
+          <option value="9:16">ستوري 9:16</option>
+          <option value="16:9">عريض 16:9</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="quality">الجودة</label>
+        <select id="quality">
+          <option value="">تلقائي</option>
+          <option value="standard">سريع</option>
+          <option value="high">عالي</option>
+          <option value="2K">2K</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="countSel">عدد الصور</label>
+        <select id="countSel">
+          <option value="1">صورة واحدة</option>
+          <option value="2">صورتين</option>
+          <option value="3">3 صور</option>
+          <option value="4">4 صور</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="seed">Seed</label>
+        <input id="seed" type="number" inputmode="numeric" min="0" step="1" placeholder="عشوائي">
+      </div>
+      <div class="ctl full">
+        <label for="neg">برومبت سلبي (اختياري)</label>
+        <textarea id="neg" rows="2" dir="auto" placeholder="مثال: blur, extra fingers, watermark"></textarea>
+      </div>
+    </div>
+
     <div class="modelrow">
       <label class="lbl" for="model">الموديل</label>
       <div class="selwrap">
@@ -202,6 +299,7 @@
           <option value="">تلقائي — أحسن نتيجة</option>
           <option value="gpt-image-2.6-flare">GPT Image</option>
           <option value="gemini-nano-banana-3">Nano Banana 3</option>
+          <option value="gemini-3.1-flash-image-preview">Nano Banana (تعديل صور)</option>
           <option value="@cf/black-forest-labs/flux-1-schnell">FLUX (سريع)</option>
           <option value="seedream-5-0-lite-260128">Seedream 5 Lite</option>
         </select>
@@ -248,6 +346,14 @@
 
     <figure id="result" hidden>
       <div class="imgbox"><img id="out" alt="الصورة المولدة"></div>
+      <div class="grid2" id="grid" hidden></div>
+      <div class="origrow" id="origRow" hidden>
+        <button class="origbtn" id="origBtn" type="button" aria-pressed="false">
+          <img id="orig" alt="الصورة الأصلية">
+          <span>الأصل</span>
+        </button>
+        <span class="orighint">دوس على الأصل للمقارنة</span>
+      </div>
       <figcaption><span class="capmodel" id="capModel" hidden></span><span id="cap"></span></figcaption>
       <div class="actions">
         <button class="btn" id="dl" type="button">
@@ -257,6 +363,10 @@
         <button class="btn ghost" id="again" type="button">
           <svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/></svg>
           جرّب تاني
+        </button>
+        <button class="btn ghost" id="chain" type="button" hidden>
+          <svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.2 4.2 0 0 0 6 0l2-2a4.24 4.24 0 0 0-6-6l-1 1"/><path d="M14 10.5a4.2 4.2 0 0 0-6 0l-2 2a4.24 4.24 0 0 0 6 6l1-1"/></svg>
+          كمّل تعديل
         </button>
       </div>
     </figure>
@@ -284,6 +394,15 @@
   var histEl = $('#hist'), rowEl = $('#row');
   var pill = $('#pill'), pillText = $('#pillText');
   var dlBtn = $('#dl'), againBtn = $('#again');
+  var modeGenBtn = $('#modeGen'), modeEditBtn = $('#modeEdit'), promptLbl = $('#promptLbl');
+  var photoEl = $('#photo'), pvEl = $('#pv'), fileEl = $('#file'), photoX = $('#photoX');
+  var photoTitleEl = $('#photoTitle'), photoSubEl = $('#photoSub');
+  var ratioSel = $('#ratio'), qualitySel = $('#quality'), countSel = $('#countSel'), seedEl = $('#seed'), negEl = $('#neg');
+  var gridEl = $('#grid'), origRowEl = $('#origRow'), origBtn = $('#origBtn'), origEl = $('#orig'), chainBtn = $('#chain');
+
+  var mode = 'gen';
+  var inputB64 = '', inputType = '', inputPreview = '', inputName = '';
+  var results = [], currentIdx = 0, showingOriginal = false;
 
   var busy = false, currentSrc = '', currentPrompt = '', currentModel = '', history = [];
   var CHIP_PHRASES = [].map.call(chipsEl.querySelectorAll('.chip'), function(c){ return c.dataset.phrase; });
@@ -296,11 +415,30 @@
     'seedream-5-0-lite-260128': {quality:'2K'}
   };
   function modelLabel(id){ return id ? (MODEL_LABEL[id] || id) : 'تلقائي'; }
-  function buildOptions(id){
-    if(!id) return null;
-    var o = {model: id}, extra = MODEL_OPTS[id] || {};
+  function buildOptions(id, idx){
+    var o = {}, extra = MODEL_OPTS[id] || {};
+    if(id) o.model = id;
     for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; }
+    var q = qualitySel.value; if(q) o.quality = q;
+    var r = ratioSel.value; if(r) o.aspect_ratio = r;
+    var neg = negEl.value.trim(); if(neg) o.negative_prompt = neg;
+    var seedRaw = seedEl.value.trim();
+    if(seedRaw !== ''){
+      var base = parseInt(seedRaw, 10);
+      if(!isNaN(base)) o.seed = base + (idx || 0);
+    }
+    if(mode === 'edit' && inputB64){
+      o.input_image = inputB64;
+      o.input_image_mime_type = inputType;
+    }
     return o;
+  }
+
+  var FACE_LOCK = "Keep the person's face, facial features, skin tone and identity exactly as in the input photo; do not change who it is.";
+
+  function buildPrompt(text){
+    if(mode !== 'edit') return text;
+    return text + '. ' + FACE_LOCK;
   }
 
   var MSG = {
@@ -312,7 +450,12 @@
     limit:  {cls:'warn', t:'وصلت لحد الاستخدام المجاني', d:'Puter حدد عدد الصور في الفترة دي. استنى شوية (ممكن دقايق) وجرب تاني.'},
     network:{cls:'warn', t:'مشكلة في الاتصال', d:'اتأكد إن النت شغال وجرب تاني.'},
     load:   {cls:'warn', t:'مكتبة Puter مش اتحملت', d:'اتأكد إن النت شغال، واعمل تحديث للصفحة، وجرب تاني.'},
-    error:  {cls:'', t:'حصلت مشكلة وأنا بولد الصورة', d:'جرب تاني. لو بتتكرر، غيّر الوصف شوية أو قصّره.'}
+    error:  {cls:'', t:'حصلت مشكلة وأنا بولد الصورة', d:'جرب تاني. لو بتتكرر، غيّر الوصف شوية أو قصّره.'},
+    noPhoto:{cls:'warn', t:'اختار صورة الأول', d:'دوس على مربع الصورة واختار صورة من المعرض أو الكاميرا.'},
+    photoBig:{cls:'warn', t:'الصورة كبيرة أوي', d:'اختار صورة أصغر من 8 ميجا، أو صغّرها وجرب تاني.'},
+    photoType:{cls:'warn', t:'الملف ده مش صورة', d:'اختار صورة بصيغة JPG أو PNG أو WEBP.'},
+    photoRead:{cls:'warn', t:'مش قادر أقرا الصورة دي', d:'جرب صورة تانية من المعرض.'},
+    photoModel:{cls:'warn', t:'الموديل ده مش بيفهم الصور', d:'اختار موديل بيقبل صورة زي Nano Banana، أو سيبه «تلقائي».'}
   };
 
   function hasPuter(){ return !!(window.puter && puter.ai && typeof puter.ai.txt2img === 'function'); }
@@ -355,6 +498,7 @@
     var code = String((err && (err.errorCode || err.code)) || '').toLowerCase();
     var all = m + ' ' + code;
     if(/moderation|content.?filter|flagged|safety/.test(all)) return 'moderation';
+    if(/image.?input|input_image|does not (support|accept) imag|vision|multimodal/.test(all)) return 'photoModel';
     if(/insufficient|balance|funds|credit|payment|402/.test(all)) return 'funds';
     if(/not.?found|unavailable|no provider|unsupported|invalid model|does not exist|no such model/.test(all)) return 'model';
     if(/bad_request/.test(code) && /model/.test(all)) return 'model';
@@ -362,6 +506,122 @@
     if(/sign|auth|login|token|unauthor|permission|401|403/.test(all)) return 'signin';
     if(/network|fetch|offline|timeout|timed out|abort|ERR_/.test(all)) return 'network';
     return 'error';
+  }
+
+  function setMode(m){
+    mode = (m === 'edit') ? 'edit' : 'gen';
+    var isEdit = mode === 'edit';
+    modeGenBtn.setAttribute('aria-selected', isEdit ? 'false' : 'true');
+    modeEditBtn.setAttribute('aria-selected', isEdit ? 'true' : 'false');
+    photoEl.hidden = !isEdit;
+    promptLbl.textContent = isEdit ? 'التعديل المطلوب' : 'وصف الصورة';
+    promptEl.placeholder = isEdit
+      ? 'مثال: خليها سينمائية، غيّر الخلفية لمطعم هادي، أبيض وأسود'
+      : 'مثال: قط يلبس بالطو أبيض في عيادة، إضاءة دافئة، تفاصيل واقعية';
+    chainBtn.hidden = !isEdit;
+    if(isEdit && !modelSel.value){ modelSel.value = 'gemini-3.1-flash-image-preview'; }
+    goLabel.textContent = isEdit ? 'عدّل الصورة' : 'ولّد الصورة';
+    origRowEl.hidden = !(isEdit && inputPreview && currentSrc);
+    clearAlert();
+  }
+
+  function clearPhoto(){
+    inputB64 = ''; inputType = ''; inputPreview = ''; inputName = '';
+    fileEl.value = '';
+    pvEl.removeAttribute('src');
+    photoEl.classList.remove('has');
+    photoTitleEl.textContent = 'اختار صورة';
+    photoSubEl.textContent = 'من الكاميرا أو المعرض، وملامحك تفضل زي ما هي';
+    origRowEl.hidden = true;
+    clearAlert();
+  }
+
+  function onPhotoPicked(f){
+    if(!f) return;
+    if(!/^image\//.test(f.type || '')){ setAlert('photoType'); return; }
+    if(f.size > 8 * 1024 * 1024){ setAlert('photoBig'); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var data = String(rd.result || '');
+      var comma = data.indexOf(',');
+      if(comma < 0){ setAlert('photoRead'); return; }
+      inputB64 = data.slice(comma + 1);
+      inputType = f.type || 'image/jpeg';
+      inputPreview = data;
+      inputName = f.name || 'صورة';
+      pvEl.src = data;
+      photoEl.classList.add('has');
+      photoTitleEl.textContent = 'صورة مختارة';
+      photoSubEl.textContent = inputName;
+      clearAlert();
+    };
+    rd.onerror = function(){ setAlert('photoRead'); };
+    rd.readAsDataURL(f);
+  }
+
+  photoEl.addEventListener('click', function(e){
+    if(e.target === photoX || photoX.contains(e.target)) return;
+    fileEl.click();
+  });
+  photoEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileEl.click(); }
+  });
+  photoX.addEventListener('click', function(e){ e.stopPropagation(); clearPhoto(); });
+  fileEl.addEventListener('change', function(){ onPhotoPicked(fileEl.files && fileEl.files[0]); });
+
+  function renderGrid(){
+    gridEl.innerHTML = '';
+    if(results.length < 2){ gridEl.hidden = true; return; }
+    gridEl.hidden = false;
+    results.forEach(function(src, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'صورة ' + (i + 1));
+      if(i === currentIdx) b.setAttribute('aria-current', 'true');
+      var im = document.createElement('img');
+      im.src = src; im.alt = ''; im.loading = 'lazy';
+      b.appendChild(im);
+      b.onclick = function(){
+        currentIdx = i; currentSrc = src; showingOriginal = false;
+        outEl.src = src;
+        origBtn.setAttribute('aria-pressed', 'false');
+        [].forEach.call(gridEl.children, function(c){ c.removeAttribute('aria-current'); });
+        b.setAttribute('aria-current', 'true');
+      };
+      gridEl.appendChild(b);
+    });
+  }
+
+  function toggleOriginal(){
+    if(!inputPreview || !currentSrc) return;
+    showingOriginal = !showingOriginal;
+    outEl.src = showingOriginal ? inputPreview : currentSrc;
+    origBtn.setAttribute('aria-pressed', showingOriginal ? 'true' : 'false');
+  }
+
+  function chainEdit(){
+    if(!currentSrc) return;
+    fetch(currentSrc).then(function(r){ return r.blob(); }).then(function(b){
+      var rd = new FileReader();
+      rd.onload = function(){
+        var data = String(rd.result || '');
+        var comma = data.indexOf(',');
+        if(comma < 0){ setAlert('photoRead'); return; }
+        inputB64 = data.slice(comma + 1);
+        inputType = b.type || 'image/png';
+        inputPreview = data;
+        inputName = 'نتيجة التعديل';
+        pvEl.src = data;
+        photoEl.classList.add('has');
+        photoTitleEl.textContent = 'صورة مختارة';
+        photoSubEl.textContent = inputName;
+        setMode('edit');
+        promptEl.value = '';
+        try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(e){}
+        promptEl.focus();
+      };
+      rd.readAsDataURL(b);
+    }).catch(function(){ setAlert('error'); });
   }
 
   function showLoading(on){
@@ -417,6 +677,10 @@
 
   function showResult(src, prompt, modelId){
     currentSrc = src; currentPrompt = prompt; currentModel = modelId || '';
+    showingOriginal = false;
+    origBtn.setAttribute('aria-pressed', 'false');
+    if(mode === 'edit' && inputPreview){ origEl.src = inputPreview; origRowEl.hidden = false; }
+    else { origRowEl.hidden = true; }
     outEl.src = src;
     capEl.textContent = prompt;
     capModelEl.textContent = modelLabel(modelId);
@@ -457,7 +721,9 @@
     busy = on;
     goBtn.disabled = on;
     modelSel.disabled = on;
-    goLabel.textContent = on ? 'بنولّد الصورة…' : 'ولّد الصورة';
+    var idle = mode === 'edit' ? 'عدّل الصورة' : 'ولّد الصورة';
+    var work = mode === 'edit' ? 'بنعدّل الصورة…' : 'بنولّد الصورة…';
+    goLabel.textContent = on ? work : idle;
   }
 
   function generate(){
@@ -475,31 +741,55 @@
 
   function runGeneration(prompt, modelId){
     if(busy) return;
+    if(mode === 'edit' && !inputB64){ setAlert('noPhoto'); return; }
     setBusy(true); clearAlert(); showLoading(true);
     var started = Date.now();
+    var total = parseInt(countSel.value, 10) || 1;
+    var sent = buildPrompt(prompt);
+    results = []; currentIdx = 0; showingOriginal = false;
+    origBtn.setAttribute('aria-pressed', 'false');
     var tick = setInterval(function(){
-      loadtxt.textContent = 'بنجهّز صورتك… (' + Math.round((Date.now() - started) / 1000) + ' ث)';
+      var el = Math.round((Date.now() - started) / 1000);
+      if(total > 1){ loadtxt.textContent = 'بنجهّز ' + total + ' صور… (' + el + ' ث)'; }
+      else { loadtxt.textContent = 'بنجهّز صورتك… (' + el + ' ث)'; }
     }, 500);
 
-    Promise.resolve()
+    var chain = Promise.resolve();
+    for(var i = 0; i < total; i++){
+      (function(idx){
+        chain = chain.then(function(){
+          if(total > 1){ loadtxt.textContent = 'بنجهّز صورة ' + (idx + 1) + ' من ' + total + '…'; }
+          var opts = buildOptions(modelId, idx);
+          return Promise.resolve()
+            .then(function(){ return puter.ai.txt2img(sent, opts); })
+            .then(function(res){
+              var src = extractSrc(res);
+              if(!src) throw new Error('no image returned');
+              return preload(src).then(function(){ return src; });
+            })
+            .then(function(src){
+              results.push(src);
+              if(results.length === 1){ showResult(src, prompt, modelId); }
+              else { renderGrid(); }
+              addHistory(src, prompt, modelId);
+            })
+            .catch(function(err){
+              console.error('[img] image failed:', err);
+              if(results.length === 0) throw err;
+            });
+        });
+      })(i);
+    }
+
+    chain
       .then(function(){
-        var opts = buildOptions(modelId);
-        return opts ? puter.ai.txt2img(prompt, opts) : puter.ai.txt2img(prompt);
-      })
-      .then(function(res){
-        var src = extractSrc(res);
-        if(!src) throw new Error('no image returned');
-        return preload(src).then(function(){ return src; });
-      })
-      .then(function(src){
-        showResult(src, prompt, modelId);
-        addHistory(src, prompt, modelId);
+        if(results.length > 1){ renderGrid(); }
       })
       .catch(function(err){
         console.error('[img] generation failed:', err);
         var kind = classify(err);
         setAlert(kind, err);
-        if(kind === 'model' || kind === 'funds'){
+        if(kind === 'model' || kind === 'funds' || kind === 'photoModel'){
           alertDesc.textContent += ' (الموديل: ' + modelLabel(modelId) + ')';
         }
       })
@@ -507,6 +797,7 @@
         clearInterval(tick);
         loadtxt.textContent = 'بنجهّز صورتك…';
         setBusy(false); showLoading(false);
+        if(mode === 'edit' && inputPreview && currentSrc){ origEl.src = inputPreview; origRowEl.hidden = false; }
         refreshPill();
       });
   }
@@ -558,6 +849,10 @@
   }
 
   goBtn.addEventListener('click', generate);
+  modeGenBtn.addEventListener('click', function(){ setMode('gen'); });
+  modeEditBtn.addEventListener('click', function(){ setMode('edit'); });
+  origBtn.addEventListener('click', toggleOriginal);
+  chainBtn.addEventListener('click', chainEdit);
   dlBtn.addEventListener('click', download);
   againBtn.addEventListener('click', generate);
   promptEl.addEventListener('keydown', function(e){
@@ -566,6 +861,7 @@
 
   window.addEventListener('load', function(){
     refreshPill();
+    setMode('gen');
     if(window.__puterFailed) setAlert('load');
   });
   setTimeout(refreshPill, 1200);
