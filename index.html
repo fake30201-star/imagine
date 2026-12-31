@@ -778,7 +778,16 @@
           st.createIndex('ts', 'ts');
         }
       };
-      req.onsuccess = function(){ res(req.result); };
+      req.onsuccess = function(){
+        var db = req.result;
+        if(db.objectStoreNames.contains(DB_STORE)){ res(db); return; }
+        // A v1 database without our store can exist if an earlier open failed
+        // mid-upgrade. Rebuild it instead of failing every later save.
+        try{ db.close(); }catch(e){}
+        dbPromise = null;
+        var del = indexedDB.deleteDatabase(DB_NAME);
+        del.onsuccess = del.onerror = del.onblocked = function(){ openDB().then(res, rej); };
+      };
       req.onerror = function(){ rej(req.error); };
     });
     return dbPromise;
