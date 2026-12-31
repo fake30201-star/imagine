@@ -217,7 +217,7 @@ body{
 /* ---------------------------------------------------------- letter + envelope */
 .letter{position:relative;z-index:3;display:flex;justify-content:center;
   transform-origin:50% 100%;
-  animation:letterShow .01s linear 5.2s both,
+  animation:letterShow .01s linear 5.8s both,
             letterOut 1.2s cubic-bezier(.4,.05,.25,1) 6.05s both}
 @keyframes letterShow{from{opacity:0}to{opacity:1}}
 @keyframes letterOut{
@@ -226,13 +226,15 @@ body{
   100%{transform:none}}
 
 .env-layer{position:absolute;left:50%;bottom:calc(var(--u)*-3);
-  width:calc(var(--u)*60);height:calc(var(--u)*45);
+  width:calc(var(--u)*78);height:calc(var(--u)*58);
   pointer-events:none;
   animation:envIn .55s cubic-bezier(.3,.8,.3,1) 5.2s both,
             envOut .55s cubic-bezier(.5,0,.75,0) 6.6s forwards}
 .envelope{z-index:2}
-.env-front{z-index:4}
-.env-back{position:absolute;inset:0;
+.env-front{z-index:6}
+.env-inner{position:absolute;inset:0;border-radius:calc(var(--u)*1.1);
+  background:linear-gradient(158deg,#4a1524 0%,#330e19 60%,#240910 100%)}
+.env-face{
   clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);
   background:linear-gradient(158deg,#7d2b42 0%,#5a1c2e 55%,#3d1220 100%);
   border-radius:calc(var(--u)*1.1);
@@ -248,7 +250,9 @@ body{
   transform-origin:50% 0;transform-box:border-box;
   background:linear-gradient(178deg,#8f3350 0%,#75243b 70%,#5a1a2b 100%);
   clip-path:polygon(0 0,100% 0,50% 100%)}
-.flap-front{z-index:6;animation:flapA .23s ease-in 5.7s both}
+.env-face{z-index:4}
+.env-top{z-index:5}
+.flap-front{animation:flapA .23s ease-in 5.7s both}
 .flap-back{position:absolute;top:0;left:0;width:100%;height:46%;z-index:1;
   transform-origin:50% 0;transform-box:border-box;
   background:linear-gradient(0deg,#55182a 0%,#6d2338 60%,#82314a 100%);
@@ -391,8 +395,7 @@ body{
     <div class="string"></div>
     <div class="envelope env-layer" aria-hidden="true">
       <div class="flap flap-back"></div>
-      <div class="env-back"></div>
-      <div class="flap flap-front"></div>
+      <div class="env-inner"></div>
     </div>
     <div class="letter">
     <div class="tag">
@@ -403,6 +406,8 @@ body{
       </div>
     </div>
     </div>
+    <div class="env-face env-layer" aria-hidden="true"></div>
+    <div class="env-top env-layer" aria-hidden="true"><div class="flap flap-front"></div></div>
     <div class="env-front env-layer" aria-hidden="true"></div>
   </div>
 
