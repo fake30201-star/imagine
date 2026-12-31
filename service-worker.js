@@ -1,4 +1,4 @@
-const CACHE_NAME = 'image-generator-shell-v3';
+const CACHE_NAME = 'image-generator-shell-v6';
 const ROOT_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL = [
   ROOT_URL,

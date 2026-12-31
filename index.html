@@ -139,6 +139,39 @@
   .alert.warn .ic-svg{color:#ffc266}
   .alert.info .ic-svg{color:#b79bff}
   .mhint{margin:7px 2px 0;font-size:11px;color:#6f7a8f}
+
+  .promptrow{display:flex;align-items:center;gap:9px;margin-top:9px}  .mini{
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 12px;border-radius:11px;font:inherit;font-size:12.5px;font-weight:600;
+    color:#dccdff;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.4);cursor:pointer;transition:.15s;
+  }
+  .mini:active{transform:scale(.97)}
+  .mini:disabled{opacity:.55;cursor:default}
+  .mini svg{width:15px;height:15px}
+  .minihint{font-size:11px;color:#6f7a8f;line-height:1.4}
+  .sent{margin-top:9px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:11.5px;color:#8d97ab}
+  .sent[hidden]{display:none}
+  .sent summary{cursor:pointer;color:#a9b2c4;list-style:none}
+  .sent summary::-webkit-details-marker{display:none}
+  .sent summary::before{content:"▸ ";color:#8b93a8}
+  .sent[open] summary::before{content:"▾ "}
+  .sent p{margin:7px 0 0;direction:ltr;text-align:left;word-break:break-word;color:#c9d1e0;font-size:11.5px;line-height:1.5}
+  .sent.warn{color:#ffc266;border-color:rgba(245,158,11,.32);background:rgba(245,158,11,.09);direction:rtl;text-align:right;margin:9px 2px 0}
+  .sent .warn{color:#ffc266}
+
+  .notice{margin:0 0 12px;padding:11px 12px;border-radius:13px;border:1px solid rgba(245,158,11,.34);background:rgba(245,158,11,.09);font-size:12.5px}
+  .notice b{display:block;font-size:13px;color:#ffd9a8;margin-bottom:3px}
+  .notice p{margin:0 0 9px;color:#d5dbe8;font-size:12px;line-height:1.5}
+  .noticeBtn{display:inline-block;padding:8px 14px;border-radius:11px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+  .seedrow{display:flex;gap:6px;align-items:stretch}
+  .seedrow input{flex:1;min-width:0}
+  .dice{flex:0 0 auto;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:#0c1017;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
+  .dice:active{transform:scale(.96)}
+  .adv{margin:12px 0 2px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);padding:9px 11px}
+  .adv summary{cursor:pointer;font-size:12px;color:#a9b2c4;list-style:none}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary::before{content:"⚙ ";color:#8b93a8}
+  .advgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .advhint{margin:0;font-size:10.5px;color:#6f7a8f;line-height:1.45}
   .selwrap{position:relative;flex:1;min-width:0}
   .selwrap select{
     width:100%;appearance:none;-webkit-appearance:none;padding:11px 34px 11px 13px;
@@ -259,25 +292,40 @@
       <input type="file" id="file" accept="image/*" hidden>
     </div>
 
+    <div class="notice" id="editNotice" hidden>
+      <b>تعديل الصور محتاج رصيد في Puter</b>
+      <p>المولّد المجاني بيولّد صور بس ومش بيعدّل. لو رصيدك مش كافي، عدّل صورتك من Gemini، أو ارجع لـ «ولّد من وصف».</p>
+      <a class="noticeBtn" id="geminiLink" href="https://gemini.google.com/app" target="_blank" rel="noopener">افتح Gemini</a>
+    </div>
+
     <label class="lbl" for="prompt" id="promptLbl">وصف الصورة</label>
     <textarea id="prompt" dir="auto" rows="3" maxlength="900"
       placeholder="مثال: قط يلبس بالطو أبيض في عيادة، إضاءة دافئة، تفاصيل واقعية"></textarea>
 
-    <div class="chips" id="chips" aria-label="أنماط سريعة">
-      <button class="chip" type="button" aria-pressed="false" data-phrase="cinematic lighting, film still, dramatic mood">سينمائي</button>
-      <button class="chip" type="button" aria-pressed="false" data-phrase="black and white photography, high contrast">أبيض وأسود</button>
-      <button class="chip" type="button" aria-pressed="false" data-phrase="red neon lighting, cyberpunk mood">نيون أحمر</button>
-      <button class="chip" type="button" aria-pressed="false" data-phrase="vintage film look, grain, 1970s">فيلم قديم</button>
-      <button class="chip" type="button" aria-pressed="false" data-phrase="portrait, shallow depth of field, soft studio light">بورتريه</button>
-      <button class="chip" type="button" aria-pressed="false" data-phrase="movie poster design with bold title text">بوستر بجملة</button>
+    <div class="promptrow">
+      <button class="mini" id="improve" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l1.7 4.6 4.6 1.7-4.6 1.7L12 15.2 10.3 10.6 5.7 8.9l4.6-1.7z"/><path d="M18.4 14.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" opacity=".65"/></svg>
+        <span id="improveLabel">حسّن الوصف</span>
+      </button>
+      <span class="minihint" id="improveHint">وصفك قصير؟ دوس وهيزوّد التفاصيل</span>
+    </div>
+
+    <div class="chips" id="chips" aria-label="أنماط جاهزة">
+      <button class="chip" type="button" aria-pressed="false" data-style="cinematic film still, anamorphic lens, shallow depth of field, dramatic key light, teal and orange grade">سينمائي</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="studio portrait, 85mm lens, soft box lighting, shallow depth of field, detailed skin texture">بورتريه</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="professional product photography, seamless studio background, soft diffused light, sharp focus, commercial look">منتج</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="movie poster composition, bold empty space at the top for a title, high contrast, dramatic lighting">بوستر</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="black and white photography, high contrast, fine grain, dramatic shadows">أبيض وأسود</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="neon lighting, magenta and cyan glow, cyberpunk mood, wet reflective surfaces">نيون</button>
+      <button class="chip" type="button" aria-pressed="false" data-style="vintage 1970s film look, kodak portra colors, soft grain, warm faded tones">فيلم قديم</button>
     </div>
 
     <div class="controls">
       <div class="ctl">
         <label for="ratio">المقاس</label>
         <select id="ratio">
-          <option value="">تلقائي</option>
-          <option value="1:1">مربع 1:1</option>
+          <option value="">زي الأصل (تلقائي)</option>
+          <option value="1:1" selected>مربع 1:1</option>
           <option value="3:4">طولي 3:4</option>
           <option value="4:3">عرضي 4:3</option>
           <option value="9:16">ستوري 9:16</option>
@@ -287,10 +335,9 @@
       <div class="ctl">
         <label for="quality">الجودة</label>
         <select id="quality">
-          <option value="">تلقائي</option>
-          <option value="standard">سريع</option>
-          <option value="high">عالي</option>
-          <option value="2K">2K</option>
+          <option value="high" selected>عالي — أحسن دقة</option>
+          <option value="max">أقصى دقة (أبطأ شوية)</option>
+          <option value="fast">سريع — أوفر</option>
         </select>
       </div>
       <div class="ctl">
@@ -304,34 +351,54 @@
       </div>
       <div class="ctl">
         <label for="seed">Seed</label>
-        <input id="seed" type="number" inputmode="numeric" min="0" step="1" placeholder="عشوائي">
+        <div class="seedrow">
+          <input id="seed" type="number" inputmode="numeric" min="0" step="1" placeholder="عشوائي">
+          <button class="dice" id="seedNew" type="button" aria-label="Seed جديد" title="Seed جديد">جديد</button>
+        </div>
       </div>
       <div class="ctl full">
-        <label for="neg">برومبت سلبي (اختياري)</label>
-        <textarea id="neg" rows="2" dir="auto" placeholder="مثال: blur, extra fingers, watermark"></textarea>
+        <label for="neg">برومبت سلبي</label>
+        <textarea id="neg" rows="2" dir="auto">blurry, low quality, distorted anatomy, deformed hands, extra fingers, watermark, signature, text, jpeg artifacts</textarea>
       </div>
     </div>
+
 
     <div class="modelrow">
       <label class="lbl" for="model">الموديل</label>
       <div class="selwrap">
         <select id="model" aria-label="موديل توليد الصورة">
-          <option value="">تلقائي — أحسن نتيجة</option>
-          <option value="gpt-image-2.6-flare">GPT Image</option>
-          <option value="gemini-nano-banana-3">Nano Banana 3</option>
-          <option value="gemini-3.1-flash-image-preview">Nano Banana (تعديل صور)</option>
-          <option value="@cf/black-forest-labs/flux-1-schnell">FLUX (سريع)</option>
-          <option value="seedream-5-0-lite-260128">Seedream 5 Lite</option>
+          <option value="free" selected>مجاني 100% (بدون حساب)</option>
+          <option value="@cf/black-forest-labs/flux-1-schnell">FLUX schnell — الأوفر برصيد Puter</option>
+          <option value="@cf/black-forest-labs/flux-2-klein-4b">FLUX.2 Klein 4B — أدق، رخيص</option>
+          <option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 Klein 9B — أدق شوية</option>
+          <option value="seedream-5-0-lite-260128">Seedream 5 Lite — تفاصيل وخامات</option>
+          <option value="gemini-3.1-flash-image">Nano Banana 2 — سريع من جوجل</option>
+          <option value="gemini-nano-banana-3">Nano Banana 3 — أحسن في النص</option>
+          <option value="gpt-image-2.6-flare">GPT Image 2.6 — الأدق خالص</option>
         </select>
       </div>
     </div>
-    <p class="mhint">أعلى جودة: GPT Image · أسرع: FLUX · تلقائي بيختار لوحده</p>
+    <p class="mhint" id="modelHint">مجاني 100% وبدون حساب: صورة كل 45 ثانية بحجم 768، ومعاها لوجو صغير.</p>
+
+    <details class="adv" id="adv">
+      <summary>إعدادات متقدمة (FLUX)</summary>
+      <div class="advgrid">
+        <div class="ctl">
+          <label for="steps">خطوات التوليد (steps)</label>
+          <input id="steps" type="number" inputmode="numeric" min="1" max="8" step="1" placeholder="4">
+        </div>
+        <div class="ctl">
+          <label>موديل FLUX</label>
+          <p class="advhint" id="advHint">الخطوات بتتطبق على FLUX schnell بس (1 ل 8، الافتراضي 4).</p>
+        </div>
+      </div>
+    </details>
 
     <button class="primary" id="go" type="button">
       <svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.2l1.55 4.2 4.2 1.55-4.2 1.55L11 14.7 9.45 10.5 5.25 8.95l4.2-1.55z" fill="currentColor"/><path d="M18 14.4l.85 2.3 2.3.85-2.3.85-.85 2.3-.85-2.3-2.3-.85 2.3-.85z" fill="currentColor" opacity=".75"/></svg>
       <span id="goLabel">ولّد الصورة</span>
     </button>
-    <p class="hint">مجاني بحساب Puter — من غير مفاتيح ولا سيرفر</p>
+    <p class="hint">المجاني شغال على طول · الموديلات التانية محتاجة حساب Puter</p>
   </section>
 
   <div class="alert" id="alert" hidden>
@@ -375,6 +442,11 @@
         <span class="orighint">دوس على الأصل للمقارنة</span>
       </div>
       <figcaption><span class="capmodel" id="capModel" hidden></span><span id="cap"></span></figcaption>
+      <details class="sent" id="sentNote" hidden>
+        <summary>الوصف الإنجليزي اللي اتبعت للموديل</summary>
+        <p id="sentText"></p>
+      </details>
+      <p class="sent warn" id="fallbackNote" hidden></p>
       <div class="actions">
         <button class="btn" id="dl" type="button">
           <svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
@@ -438,37 +510,96 @@
   var photoEl = $('#photo'), pvEl = $('#pv'), fileEl = $('#file'), photoX = $('#photoX');
   var photoTitleEl = $('#photoTitle'), photoSubEl = $('#photoSub');
   var ratioSel = $('#ratio'), qualitySel = $('#quality'), countSel = $('#countSel'), seedEl = $('#seed'), negEl = $('#neg');
+  var improveBtn = $('#improve'), improveLabel = $('#improveLabel'), modelHintEl = $('#modelHint');
+  var stepsEl = $('#steps'), seedNew = $('#seedNew'), advEl = $('#adv'), editNotice = $('#editNotice');
+  var sentNote = $('#sentNote'), sentText = $('#sentText'), fallbackNote = $('#fallbackNote');
   var gridEl = $('#grid'), origRowEl = $('#origRow'), origBtn = $('#origBtn'), origEl = $('#orig'), chainBtn = $('#chain');
   var galleryEl = $('#gallery'), ggridEl = $('#ggrid'), gcountEl = $('#gcount'), gclearEl = $('#gclear'), ghintEl = $('#ghint');
   var lbEl = $('#lb'), lbImgEl = $('#lbImg'), lbCapEl = $('#lbCap'), lbClose = $('#lbClose'), lbDl = $('#lbDl'), lbDel = $('#lbDel');
   var saved = [], lbItem = null, dbPromise = null;
 
   var mode = 'gen';
+  var ratioTouched = false;
+  var freeOption = null;
   var inputB64 = '', inputType = '', inputPreview = '', inputName = '';
   var results = [], currentIdx = 0, showingOriginal = false;
 
-  var busy = false, currentSrc = '', currentPrompt = '', currentModel = '', history = [];
-  var CHIP_PHRASES = [].map.call(chipsEl.querySelectorAll('.chip'), function(c){ return c.dataset.phrase; });
+  var busy = false, currentSrc = '', currentPrompt = '', currentModel = '', history = [], loadNote = '';
+  var STYLE_PHRASES = [].map.call(chipsEl.querySelectorAll('.chip'), function(c){ return c.dataset.style; });
+  function selectedStyles(){
+    return [].filter.call(chipsEl.querySelectorAll('.chip'), function(c){ return c.getAttribute('aria-pressed') === 'true'; })
+             .map(function(c){ return c.dataset.style; });
+  }
+
+  /* Model catalogue: cost is only an ordering rank (cheapest first), used to
+     pick a cheaper model when Puter says the balance is not enough. */
+  var FREE_ID = 'free';
+  var FREE_SIDE = 768;              /* the free route fits inside 768x768 */
+  var FREE_COOLDOWN_MS = 45000;     /* one free image per 45s per IP */
+
+  var MODEL_INFO = {
+    'free': {
+      cost:0, edit:false, q:null,
+      hint:'مجاني 100% وبدون حساب: صورة كل 45 ثانية بحجم 768، ومعاها لوجو صغير.'
+    },
+    '@cf/black-forest-labs/flux-1-schnell': {
+      cost:1, edit:false, q:null,
+      hint:'الأوفر برصيد Puter، ومحتاج تسجيل دخول.'
+    },
+    '@cf/black-forest-labs/flux-2-klein-4b': {
+      cost:2, edit:true, q:null,
+      hint:'أدق من FLUX schnell ولسه رخيص، وبيعدّل صور.'
+    },
+    '@cf/black-forest-labs/flux-2-klein-9b': {
+      cost:3, edit:true, q:null,
+      hint:'أدق من Klein 4B، بيستهلك رصيد أكتر.'
+    },
+    'seedream-5-0-lite-260128': {
+      cost:4, edit:true, q:{high:'2K', max:'4K', fast:'2K'},
+      hint:'تفاصيل وخامات حلوة، بيستهلك رصيد أكتر.'
+    },
+    'gemini-3.1-flash-image': {
+      cost:5, edit:true, q:{high:'2K', max:'4K', fast:'1K'},
+      hint:'سريع من جوجل، محتاج رصيد في حسابك.'
+    },
+    'gemini-nano-banana-3': {
+      cost:6, edit:true, q:{high:'2K', max:'4K', fast:'1K'},
+      hint:'الأدق في التعديل وكتابة النص، محتاج رصيد.'
+    },
+    'gpt-image-2.6-flare': {
+      cost:7, edit:true, q:{high:'high', max:'max', fast:'low'},
+      hint:'الأدق خالص وأغلى واحد، محتاج رصيد.'
+    }
+  };
+
+  var GEN_CHAIN = ['@cf/black-forest-labs/flux-1-schnell','@cf/black-forest-labs/flux-2-klein-4b','@cf/black-forest-labs/flux-2-klein-9b','seedream-5-0-lite-260128','gemini-3.1-flash-image','gemini-nano-banana-3','gpt-image-2.6-flare'];
+  var EDIT_CHAIN = GEN_CHAIN.filter(function(id){ return MODEL_INFO[id] && MODEL_INFO[id].edit; });
 
   var MODEL_LABEL = {};
-  [].forEach.call(modelSel.options, function(o){ MODEL_LABEL[o.value] = o.textContent; });
-  var MODEL_OPTS = {
-    'gpt-image-2.6-flare': {quality:'high'},
-    'gemini-nano-banana-3': {quality:'2K'},
-    'seedream-5-0-lite-260128': {quality:'2K'}
-  };
+  [].forEach.call(modelSel.options, function(o){ MODEL_LABEL[o.value] = o.textContent.split('—')[0].trim(); });
   function modelLabel(id){ return id ? (MODEL_LABEL[id] || id) : 'تلقائي'; }
-  function buildOptions(id, idx){
-    var o = {}, extra = MODEL_OPTS[id] || {};
+  function info(id){ return MODEL_INFO[id] || MODEL_INFO['free']; }
+  function isFree(id){ return id === FREE_ID; }
+
+  var CF_SIZE = { '1:1':[1024,1024], '3:4':[768,1024], '4:3':[1024,768], '9:16':[576,1024], '16:9':[1024,576] };
+
+  function buildOptions(id, idx, seed){
+    var o = {}, m = info(id);
     if(id) o.model = id;
-    for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; }
-    var q = qualitySel.value; if(q) o.quality = q;
-    var r = ratioSel.value; if(r) o.aspect_ratio = r;
-    var neg = negEl.value.trim(); if(neg) o.negative_prompt = neg;
-    var seedRaw = seedEl.value.trim();
-    if(seedRaw !== ''){
-      var base = parseInt(seedRaw, 10);
-      if(!isNaN(base)) o.seed = base + (idx || 0);
+    var q = m.q ? m.q[qualitySel.value] : null;
+    if(q) o.quality = q;
+    var r = ratioSel.value;
+    var cf = String(id || '').indexOf('@cf/') === 0;
+    if(cf && r && CF_SIZE[r]){
+      o.width = CF_SIZE[r][0];
+      o.height = CF_SIZE[r][1];
+    } else if(r){
+      o.aspect_ratio = r;
+    }
+    if(typeof seed === 'number' && !isNaN(seed)) o.seed = seed + (idx || 0);
+    if(id === '@cf/black-forest-labs/flux-1-schnell'){
+      var st = parseInt(stepsEl.value, 10);
+      if(!isNaN(st) && st >= 1 && st <= 8) o.steps = st;
     }
     if(mode === 'edit' && inputB64){
       o.input_image = inputB64;
@@ -477,18 +608,248 @@
     return o;
   }
 
+  /* The cheapest Puter model cheaper than the one that just failed, or null. */
+  function pickFallback(modelId){
+    var chain = (mode === 'edit') ? EDIT_CHAIN : GEN_CHAIN;
+    var chosen = info(modelId);
+    for(var i = 0; i < chain.length; i++){
+      if(chain[i] === modelId) return null;
+      if(info(chain[i]).cost < chosen.cost) return chain[i];
+    }
+    return null;
+  }
+
+  function refreshModelHint(){
+    var id = modelSel.value, m = info(id);
+    var base = m.hint;
+    if(!m.q && !isFree(id)) base += ' · الجودة بتتحدد من الموديل نفسه';
+    if(mode === 'edit'){
+      if(isFree(id)) base += ' · المجاني مش بيعدّل صور';
+      else base += ' · التعديل محتاج حساب Puter برصيد';
+    }
+    if(modelHintEl) modelHintEl.textContent = base;
+  }
+
   var FACE_LOCK = "Keep the person's face, facial features, skin tone and identity exactly as in the input photo; do not change who it is.";
 
-  function buildPrompt(text){
-    if(mode !== 'edit') return text;
-    return text + '. ' + FACE_LOCK;
+  /* ---- Arabic -> English prompt building ----
+     The image models follow English far better than Arabic, so every request
+     goes through one small chat call that turns his description into a
+     detailed English prompt. If that call fails for any reason the original
+     text is sent instead, so generation never breaks because of it. */
+  var GEN_INSTRUCTION = [
+    'You turn a user image description into ONE detailed English prompt for an AI image model, for example FLUX.',
+    'The description may be in Arabic (Egyptian dialect) or English.',
+    'Output ONLY the prompt text. No quotes, no labels, no explanation, no markdown.',
+    'Keep every concrete detail the user gave: the subject, how many, colors, clothing, place, action, and any words that must appear inside the image (keep such text exactly as written, in its own language).',
+    'Then describe the picture like a photographer would, in this order: subject and action, setting, lighting, camera angle and lens, color palette, style, mood.',
+    'Be specific and visual, never vague: say "warm golden hour light from the left" not "good lighting".',
+    'Never change the subject, never swap in a different scene, never add people or animals the user did not ask for.',
+    'Write one flowing paragraph of 50 to 100 words, subject first.',
+    'If the input has a STYLE line, fold that style language into the prompt.',
+    'If the input has an AVOID line, end the prompt with "Avoid: " followed by those items in English.'
+  ].join(' ');
+
+  var EDIT_INSTRUCTION = [
+    'You translate an editing instruction for an existing photo into ONE short English instruction for an image-editing model.',
+    'The instruction may be in Arabic (Egyptian dialect) or English.',
+    'Output ONLY the instruction. No quotes, no labels, no explanation.',
+    'Keep exactly the changes the user asked for and nothing more: colors, objects, background, clothes, style, any words to add (keep such text exactly as written).',
+    'Do not restyle or change anything the user did not mention.',
+    'Max 45 words.',
+    'If the input has an AVOID line, end with "Avoid: " followed by those items in English.'
+  ].join(' ');
+
+  var EXPAND_INSTRUCTION = [
+    'You rewrite a short image description into a richer one, in the same Egyptian Arabic voice the user used.',
+    'Output ONLY the rewritten description. No quotes, no explanation, no English.',
+    'Keep the user subject and every detail they gave.',
+    'Add what is missing: the setting, lighting, colors, camera angle, style, mood.',
+    'Never change the subject or add people or animals the user did not mention.',
+    'Max 45 words.'
+  ].join(' ');
+
+  var EXPAND_EDIT_INSTRUCTION = [
+    'You rewrite a short photo-editing instruction into a clearer one, in the same Egyptian Arabic voice the user used.',
+    'Output ONLY the rewritten instruction. No quotes, no explanation, no English.',
+    'Keep exactly the changes the user asked for and add only what makes them clearer (which part of the photo, how much, which direction).',
+    'Max 35 words.'
+  ].join(' ');
+
+  var CHAT_MODELS = ['mistral-5-nano', 'qwen3.8-flash', 'gpt-6-luna'];
+  var chatModelStart = 0;
+
+  function hasChat(){ return !!(window.puter && puter.ai && typeof puter.ai.chat === 'function'); }
+
+  function chatText(res){
+    if(!res) return '';
+    if(typeof res === 'string') return res;
+    var m = res.message || (res.choices && res.choices[0] && res.choices[0].message);
+    if(!m) return '';
+    var c = m.content;
+    if(typeof c === 'string') return c;
+    if(Object.prototype.toString.call(c) === '[object Array]'){
+      return c.map(function(p){ return (p && (p.text || p.content)) || ''; }).join(' ').trim();
+    }
+    return '';
+  }
+
+  function cleanText(t){
+    var s = String(t || '').trim();
+    s = s.replace(/^```[a-z]*\s*/i, '').replace(/```$/,'').trim();
+    s = s.replace(/^(prompt|english prompt|الوصف|البرومبت)\s*[:：-]\s*/i, '').trim();
+    if((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') || (s.charAt(0) === '“' && s.charAt(s.length - 1) === '”')){
+      s = s.slice(1, -1).trim();
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+    if(s.length > 1400) s = s.slice(0, 1400).trim();
+    return s;
+  }
+
+  function askOnce(instruction, userText, model){
+    var messages = [
+      { role: 'system', content: instruction },
+      { role: 'user', content: userText }
+    ];
+    return Promise.resolve(puter.ai.chat(messages, { model: model, max_tokens: 700 }))
+      .then(function(res){
+        var t = cleanText(chatText(res));
+        if(!t) throw new Error('empty chat reply');
+        return t;
+      });
+  }
+
+  /* Tries the cheap Puter models first and remembers which one worked. */
+  function askPuter(instruction, userText){
+    if(!hasChat()) return Promise.reject(new Error('no puter chat'));
+    return isSigned().then(function(on){
+      if(!on) throw new Error('not signed in to puter');
+      var order = CHAT_MODELS.slice(chatModelStart).concat(CHAT_MODELS.slice(0, chatModelStart));
+      var i = 0;
+      function next(){
+        if(i >= order.length) throw new Error('no chat model available');
+        var m = order[i++];
+        return askOnce(instruction, userText, m).then(function(t){
+          chatModelStart = CHAT_MODELS.indexOf(m);
+          return t;
+        }, function(err){
+          console.warn('[img] chat model failed: ' + m, err);
+          return next();
+        });
+      }
+      return next();
+    });
+  }
+
+  /* Free translation for people without a Puter account.
+     Pollinations' text route refuses browser calls (403 Missing Turnstile
+     token whenever an Origin header is sent), so this uses Google's public
+     translate endpoint, which allows cross-origin reads. It only translates;
+     the photographic detail is added by photoWrap() below. */
+  function googleTranslate(text){
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=' +
+              encodeURIComponent(text);
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error('translate http ' + r.status);
+      return r.json();
+    }).then(function(data){
+      var segs = (data && data[0]) || [];
+      var out = segs.map(function(p){ return (p && p[0]) || ''; }).join('').trim();
+      if(!out) throw new Error('empty translation');
+      return out;
+    });
+  }
+
+  function hasArabic(t){ return /[\u0600-\u06FF]/.test(String(t || '')); }
+
+  /* English prompt built without an LLM: the translated subject wrapped in a
+     photographer's description, plus the chosen style and the avoid list. */
+  function photoWrap(en, styles, neg){
+    var style = (styles && styles.length)
+      ? styles.join(', ')
+      : 'natural lighting, 50mm lens, shallow depth of field, rich color palette, fine detail, photorealistic';
+    var body = String(en || '').replace(/[\s.]+$/, '');
+    if(mode === 'edit') return 'Edit the photo: ' + body + '. Keep everything else exactly the same.';
+    var out = 'A photograph of ' + body + '. ' + style + '.';
+    if(neg) out += ' Avoid: ' + neg + '.';
+    return out;
+  }
+
+  function ask(instruction, userText){
+    return askPuter(instruction, userText).catch(function(err){
+      console.warn('[img] puter chat unavailable: ' + (err && err.message));
+      throw err;
+    });
+  }
+
+  /* Translated prompts are kept so a repeat does not spend a free request. */
+  var TX_KEY = 'imagine-tx-v1';
+  var txCache = {};
+  try{ txCache = JSON.parse(localStorage.getItem(TX_KEY) || '{}') || {}; }catch(e){ txCache = {}; }
+
+  function txKey(text){ return String(text).slice(0, 1000); }
+
+  function txGet(text){
+    var v = txCache[txKey(text)];
+    return (typeof v === 'string' && v) ? v : '';
+  }
+
+  function txSet(text, value){
+    if(!value) return;
+    txCache[txKey(text)] = value;
+    var keys = Object.keys(txCache);
+    if(keys.length > 40){ keys.slice(0, keys.length - 40).forEach(function(k){ delete txCache[k]; }); }
+    try{ localStorage.setItem(TX_KEY, JSON.stringify(txCache)); }catch(e){}
+  }
+
+  function withFaceLock(text){
+    return mode === 'edit' ? (text + ' ' + FACE_LOCK) : text;
+  }
+
+  /* Resolves {text, translated, source}. Never rejects. */
+  function buildEnglishPrompt(desc, neg, styles){
+    var style = (styles && styles.length) ? styles.join(', ') : '';
+    var payload = 'DESCRIPTION: ' + desc +
+                  (style ? '\nSTYLE: ' + style : '') +
+                  (neg ? '\nAVOID: ' + neg : '');
+    var instr = (mode === 'edit') ? EDIT_INSTRUCTION : GEN_INSTRUCTION;
+    var ck = 'v3:' + instr.slice(0, 12) + payload;
+    var cached = txGet(ck);
+    if(cached) return Promise.resolve({ text: withFaceLock(cached), translated: true, source: 'cache' });
+
+    var raw = function(){
+      return { text: withFaceLock(desc + (style ? ', ' + style : '') + (neg ? ' Avoid: ' + neg : '')), translated: false, source: 'raw' };
+    };
+    var plain = function(){
+      if(!hasArabic(desc)){
+        return Promise.resolve({ text: withFaceLock(photoWrap(desc, styles, neg)), translated: true, source: 'template' });
+      }
+      return googleTranslate(desc).then(function(en){
+        return { text: withFaceLock(photoWrap(en, styles, neg)), translated: true, source: 'translate' };
+      });
+    };
+
+    return ask(instr, payload)
+      .then(function(en){
+        txSet(ck, en);
+        return { text: withFaceLock(en), translated: true, source: 'llm' };
+      })
+      .catch(function(err){
+        console.warn('[img] prompt expansion unavailable, translating instead: ' + (err && err.message));
+        return plain().catch(function(e2){
+          console.warn('[img] translate failed too: ' + (e2 && e2.message));
+          return raw();
+        });
+      });
   }
 
   var MSG = {
     empty:  {cls:'warn', t:'اكتب وصف الصورة الأول', d:'قولي عايز صورة إيه. مثال: «قط يلبس بالطو أبيض في عيادة، إضاءة دافئة».'},
     signin: {cls:'info', t:'محتاج تسجل دخول بـ Puter', d:'التوليد شغال بحساب Puter المجاني. اضغط الزرار وسجّل دخولك، وبعدها الصورة هتتولد لوحدها.', act:'تسجيل الدخول بـ Puter'},
     model:  {cls:'warn', t:'الموديل ده مش متاح لحسابك', d:'ممكن يكون مش متاح في بلدك أو محتاج رصيد. جرّب «تلقائي» أو موديل تاني من القائمة.'},
-    funds:  {cls:'warn', t:'رصيد Puter مش كافي للصورة دي', d:'الموديل ده بيكلف أكتر. جرّب FLUX، أو استنى رصيدك يتجدد.'},
+    funds:  {cls:'warn', t:'رصيد Puter مش كافي للصورة دي', d:'الموديل ده بيكلف أكتر من رصيدك. التطبيق جرّب الموديل الأوفر والمولّد المجاني، وجرب تاني لو لسه بيقول كده.'},
+    freeLimit:{cls:'warn', t:'المولّد المجاني مشغول دلوقتي', d:'المجاني بيسمح بصورة واحدة كل 45 ثانية. استنى شوية وجرب تاني.'},
+    freeFail:{cls:'warn', t:'المولّد المجاني مش راضي يولّد', d:'جرّب تاني بعد شوية. لو بتتكرر، جرّب وصف تاني أو استخدم موديل Puter لو عندك رصيد.'},
     moderation:{cls:'warn', t:'الوصف اترفض من فلتر المحتوى', d:'جرّب تصف حاجة تانية، أو صيغة أهدى.'},
     limit:  {cls:'warn', t:'وصلت لحد الاستخدام المجاني', d:'Puter حدد عدد الصور في الفترة دي. استنى شوية (ممكن دقايق) وجرب تاني.'},
     network:{cls:'warn', t:'مشكلة في الاتصال', d:'اتأكد إن النت شغال وجرب تاني.'},
@@ -500,7 +861,10 @@
     photoRead:{cls:'warn', t:'مش قادر أقرا الصورة دي', d:'جرب صورة تانية من المعرض.'},
     photoModel:{cls:'warn', t:'الموديل ده مش بيفهم الصور', d:'اختار موديل بيقبل صورة زي Nano Banana، أو سيبه «تلقائي».'},
     storageFull:{cls:'warn', t:'مساحة الجهاز امتلت', d:'مش قادر أحفظ الصورة الجديدة. امسح صور قديمة من «صوري» وجرب تاني.', act:'افتح صوري'},
-    storageOff:{cls:'warn', t:'الحفظ مش شغال في المتصفح ده', d:'الصور هتظهر في الجلسة دي بس ومش هتتحفظ بعد ما تقفل التطبيق.'}
+    storageOff:{cls:'warn', t:'الحفظ مش شغال في المتصفح ده', d:'الصور هتظهر في الجلسة دي بس ومش هتتحفظ بعد ما تقفل التطبيق.'},
+    improveEmpty:{cls:'warn', t:'اكتب حاجة الأول', d:'اكتب وصف قصير وبعدين دوس «حسّن الوصف» وهو هيكمّله.'},
+    improveFail:{cls:'warn', t:'مش قادر أحسّن الوصف دلوقتي', d:'جرّب تاني بعد شوية. التوليد نفسه شغال عادي.'},
+    editBalance:{cls:'warn', t:'تعديل الصور محتاج رصيد في Puter', d:'المولّد المجاني بيولّد صور بس ومش بيعدّل. تقدر تعدّل صورتك من Gemini، أو ترجع لـ «ولّد من وصف».', act:'افتح Gemini', href:'https://gemini.google.com/app'}
   };
 
   function hasPuter(){ return !!(window.puter && puter.ai && typeof puter.ai.txt2img === 'function'); }
@@ -534,6 +898,8 @@
       alertAct.onclick = function(){
         if(kind === 'storageFull'){
           try{ galleryEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){}
+        } else if(m.href){
+          window.open(m.href, '_blank', 'noopener');
         } else {
           signInThenGenerate();
         }
@@ -570,10 +936,32 @@
       ? 'مثال: خليها سينمائية، غيّر الخلفية لمطعم هادي، أبيض وأسود'
       : 'مثال: قط يلبس بالطو أبيض في عيادة، إضاءة دافئة، تفاصيل واقعية';
     chainBtn.hidden = !isEdit;
-    if(isEdit && !modelSel.value){ modelSel.value = 'gemini-3.1-flash-image-preview'; }
+    editNotice.hidden = !isEdit;
+    syncFreeOption(isEdit);
+    if(!ratioTouched){ ratioSel.value = isEdit ? '' : '1:1'; }
     goLabel.textContent = isEdit ? 'عدّل الصورة' : 'ولّد الصورة';
     origRowEl.hidden = !(isEdit && inputPreview && currentSrc);
+    refreshModelHint();
     clearAlert();
+  }
+
+  /* The free generator is text-to-image only, so it is not offered in edit mode. */
+  function syncFreeOption(isEdit){
+    var current = modelSel.value;
+    var present = !!modelSel.querySelector('option[value="free"]');
+    if(isEdit){
+      if(present){
+        freeOption = modelSel.querySelector('option[value="free"]');
+        modelSel.removeChild(freeOption);
+      }
+      if(isFree(current) || !info(modelSel.value).edit){ modelSel.value = '@cf/black-forest-labs/flux-2-klein-4b'; }
+    } else if(freeOption && !present){
+      modelSel.insertBefore(freeOption, modelSel.firstChild);
+      modelSel.value = FREE_ID;
+    }
+    var freeNow = isFree(modelSel.value);
+    countSel.disabled = freeNow;
+    if(freeNow){ countSel.value = '1'; }
   }
 
   function clearPhoto(){
@@ -682,27 +1070,11 @@
     else { emptyEl.hidden = false; }
   }
 
-  function stripPhrases(text){
-    var s = ' ' + text + ' ';
-    CHIP_PHRASES.forEach(function(p){ s = s.split(p).join(' '); });
-    s = s.replace(/\s*,\s*,+/g, ',').replace(/,\s*,/g, ',').replace(/\s{2,}/g, ' ');
-    return s.replace(/^[\s,]+|[\s,]+$/g, '');
-  }
-
-  function applyChips(){
-    var active = [].filter.call(chipsEl.querySelectorAll('.chip'), function(c){ return c.getAttribute('aria-pressed') === 'true'; })
-                   .map(function(c){ return c.dataset.phrase; });
-    var base = stripPhrases(promptEl.value);
-    var next = base + (base && active.length ? ', ' : '') + active.join(', ');
-    promptEl.value = next;
-    if(active.length){ promptEl.scrollTop = promptEl.scrollHeight; }
-  }
-
   chipsEl.addEventListener('click', function(e){
     var chip = e.target.closest('.chip');
     if(!chip) return;
     chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-    applyChips();
+    clearAlert();
   });
 
   function extractSrc(res){
@@ -726,7 +1098,7 @@
     });
   }
 
-  function showResult(src, prompt, modelId){
+  function showResult(src, prompt, modelId, english, translated){
     currentSrc = src; currentPrompt = prompt; currentModel = modelId || '';
     showingOriginal = false;
     origBtn.setAttribute('aria-pressed', 'false');
@@ -736,15 +1108,30 @@
     capEl.textContent = prompt;
     capModelEl.textContent = modelLabel(modelId);
     capModelEl.hidden = false;
+    fallbackNote.hidden = true;
+    fallbackNote.textContent = '';
+    var en = String(english || '').trim();
+    if(en){
+      sentText.textContent = en;
+      sentText.className = (translated === false) ? 'warn' : '';
+      if(translated === false){
+        sentText.textContent = 'الترجمة مامشيتش، فالوصف العربي اتبعت زي ما هو: ' + en;
+      }
+      sentNote.hidden = false;
+      sentNote.open = false;
+    } else {
+      sentNote.hidden = true;
+      sentText.textContent = '';
+    }
     emptyEl.hidden = true; loadingEl.hidden = true;
     resultEl.hidden = false;
     try{ resultEl.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){}
   }
 
-  function addHistory(src, prompt, modelId){
+  function addHistory(src, prompt, modelId, english){
     history.unshift({src:src, prompt:prompt, model:modelId || ''});
     if(history.length > 8) history.length = 8;
-    saveImage(src, prompt, modelId);
+    saveImage(src, prompt, modelId, english);
   }
 
   function renderHistory(){
@@ -758,7 +1145,7 @@
       var im = document.createElement('img');
       im.src = item.url; im.alt = ''; im.loading = 'lazy';
       b.appendChild(im);
-      b.onclick = function(){ showResult(item.url, item.prompt, item.model); };
+      b.onclick = function(){ showResult(item.url, item.prompt, item.model, item.sent, true); };
       rowEl.appendChild(b);
     });
   }
@@ -805,13 +1192,24 @@
     });
   }
 
-  function saveImage(src, prompt, modelId){
+  function saveImage(src, prompt, modelId, english){
+    if(/^https?:/i.test(src)){
+      /* A free image cannot be re-fetched (the free route refuses CORS), so the
+         gallery keeps its URL; Pollinations serves the same URL for a year. */
+      return dbRun('readwrite', function(st){
+        return st.add({ url: src, remote: true, prompt: prompt || '', model: modelId || '', kind: mode, sent: english || '', ts: Date.now() });
+      }).then(function(){ return loadSaved(); })
+        .catch(function(err){
+          console.warn('[img] save failed', err);
+          setAlert('storageOff', err);
+        });
+    }
     return fetch(src).then(function(r){
       if(!r.ok) throw new Error('fetch ' + r.status);
       return r.blob();
     }).then(function(blob){
       return dbRun('readwrite', function(st){
-        return st.add({ blob: blob, prompt: prompt || '', model: modelId || '', kind: mode, ts: Date.now() });
+        return st.add({ blob: blob, prompt: prompt || '', model: modelId || '', kind: mode, sent: english || '', ts: Date.now() });
       });
     }).then(function(){ return loadSaved(); })
       .catch(function(err){
@@ -823,9 +1221,9 @@
 
   function loadSaved(){
     return dbRun('readonly', function(st){ return st.getAll(); }).then(function(rows){
-      saved.forEach(function(it){ if(it.url) URL.revokeObjectURL(it.url); });
+      saved.forEach(function(it){ if(it.url && it.url.indexOf('blob:') === 0) URL.revokeObjectURL(it.url); });
       saved = (rows || []).sort(function(a, b){ return b.ts - a.ts; }).map(function(r){
-        return { id: r.id, url: URL.createObjectURL(r.blob), prompt: r.prompt, model: r.model, kind: r.kind, ts: r.ts };
+        return { id: r.id, url: r.remote ? r.url : URL.createObjectURL(r.blob), prompt: r.prompt, model: r.model, kind: r.kind, sent: r.sent || '', ts: r.ts };
       });
       renderHistory();
       renderGallery();
@@ -933,57 +1331,196 @@
     busy = on;
     goBtn.disabled = on;
     modelSel.disabled = on;
+    improveBtn.disabled = on;
     var idle = mode === 'edit' ? 'عدّل الصورة' : 'ولّد الصورة';
     var work = mode === 'edit' ? 'بنعدّل الصورة…' : 'بنولّد الصورة…';
     goLabel.textContent = on ? work : idle;
+  }
+
+  /* ---- free provider: Pollinations, no account, one image per 45s ---- */
+  var FREE_KEY = 'imagine-free-ready-at';
+  var freeReadyAt = 0;
+  try{ freeReadyAt = parseInt(localStorage.getItem(FREE_KEY) || '0', 10) || 0; }catch(e){ freeReadyAt = 0; }
+  function saveFreeReady(){ try{ localStorage.setItem(FREE_KEY, String(freeReadyAt)); }catch(e){} }
+
+  function freeSize(){
+    var r = ratioSel.value || '1:1';
+    var parts = r.split(':');
+    var w = parseInt(parts[0], 10) || 1, h = parseInt(parts[1], 10) || 1;
+    if(w >= h) return { width: FREE_SIDE, height: Math.round(FREE_SIDE * h / w) };
+    return { width: Math.round(FREE_SIDE * w / h), height: FREE_SIDE };
+  }
+
+  function freeUrl(promptText, idx, seed, nonce){
+    var size = freeSize();
+    var base = (typeof seed === 'number' && !isNaN(seed)) ? seed : Math.floor(Math.random() * 1000000);
+    return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(promptText) +
+      '?width=' + size.width + '&height=' + size.height + '&seed=' + (base + (idx || 0)) +
+      (nonce ? '&r=' + nonce : '');
+  }
+
+  /* A plain <img> load, because a fetch() carries an Origin header and the free
+     route answers that with 403 "Missing Turnstile token". */
+  function loadImageUrl(url){
+    return new Promise(function(res, rej){
+      var im = new Image(), done = false;
+      var fin = function(ok){
+        if(done) return;
+        done = true;
+        if(ok) res(url);
+        else { var e = new Error('free image failed'); e.freeFail = true; rej(e); }
+      };
+      im.onload = function(){ fin(true); };
+      im.onerror = function(){ fin(false); };
+      setTimeout(function(){ fin(false); }, 90000);
+      im.src = url;
+    });
+  }
+
+  function countdown(ms, label){
+    var end = Date.now() + ms;
+    return new Promise(function(res){
+      (function loop(){
+        var left = Math.ceil((end - Date.now()) / 1000);
+        if(left <= 0){ loadNote = ''; return res(); }
+        loadNote = label + left + ' ثانية';
+        setTimeout(loop, 250);
+      })();
+    });
+  }
+
+  /* When the free slot is taken, the free route answers with a 200 image card
+     that says "Free limit reached" instead of an error, so an <img> cannot see
+     it. A real generation of a brand-new URL takes seconds; that card arrives
+     from the edge in well under a second. Measured: real ~3.5s, card ~0.2s. */
+  var FREE_CARD_MS = 900;
+  var seenFreeUrls = {};
+
+  function freeImage(promptText, idx, seed){
+    var label = 'المجاني بيسمح بصورة كل 45 ثانية — استنى ';
+    var attempt = function(nonce){
+      loadNote = 'بنجهّز صورتك على المولّد المجاني…';
+      var url = freeUrl(promptText, idx, seed, nonce);
+      var t0 = Date.now();
+      return loadImageUrl(url).then(function(u){
+        var dt = Date.now() - t0;
+        var fresh = !seenFreeUrls[u];
+        seenFreeUrls[u] = 1;
+        if(fresh && dt < FREE_CARD_MS){
+          var e = new Error('free limit card');
+          e.freeLimit = 45;
+          throw e;
+        }
+        freeReadyAt = Date.now() + FREE_COOLDOWN_MS;
+        saveFreeReady();
+        return u;
+      });
+    };
+    var wait = freeReadyAt - Date.now();
+    var pre = (wait > 800 && wait <= 100000) ? countdown(wait, label) : Promise.resolve();
+    return pre.then(function(){ return attempt(0); })
+      .catch(function(err){
+        if(!err || (!err.freeFail && !err.freeLimit)) throw err;
+        freeReadyAt = Date.now() + FREE_COOLDOWN_MS;
+        saveFreeReady();
+        return countdown(FREE_COOLDOWN_MS, label).then(function(){ return attempt(Math.floor(Math.random() * 1e6)); });
+      });
   }
 
   function generate(){
     if(busy) return;
     var prompt = promptEl.value.trim();
     if(!prompt){ setAlert('empty'); promptEl.focus(); return; }
-    if(window.__puterFailed || !hasPuter()){ setAlert('load'); return; }
+    if(mode === 'edit' && !inputB64){ setAlert('noPhoto'); return; }
+    var mid = modelSel.value;
     clearAlert();
 
+    if(isFree(mid)){
+      startGeneration(prompt, mid);
+      return;
+    }
+    if(window.__puterFailed || !hasPuter()){ setAlert('load'); return; }
     isSigned().then(function(on){
       if(!on){ setAlert('signin'); return; }
-      runGeneration(prompt, modelSel.value);
+      startGeneration(prompt, mid);
     });
   }
 
-  function runGeneration(prompt, modelId){
-    if(busy) return;
-    if(mode === 'edit' && !inputB64){ setAlert('noPhoto'); return; }
+  function startGeneration(prompt, mid){
+    setBusy(true);
+    showLoading(true);
+    loadNote = 'بجهّز الوصف الإنجليزي…';
+    loadtxt.textContent = loadNote;
+    buildEnglishPrompt(prompt, negEl.value.trim(), selectedStyles()).then(function(out){
+      runGeneration(prompt, mid, out);
+    });
+  }
+
+  function runGeneration(prompt, modelId, built){
+    if(mode === 'edit' && !inputB64){ setBusy(false); setAlert('noPhoto'); return; }
     setBusy(true); clearAlert(); showLoading(true);
     var started = Date.now();
-    var total = parseInt(countSel.value, 10) || 1;
-    var sent = buildPrompt(prompt);
+    var total = isFree(modelId) ? 1 : (parseInt(countSel.value, 10) || 1);
+    var sent = built.text;
     results = []; currentIdx = 0; showingOriginal = false;
     origBtn.setAttribute('aria-pressed', 'false');
+    var fallbackUsed = '';
+    var seedRaw = seedEl.value.trim();
+    var seedBase = parseInt(seedRaw, 10);
+    var genSeed = (seedRaw !== '' && !isNaN(seedBase)) ? seedBase : Math.floor(Math.random() * 1000000);
     var tick = setInterval(function(){
+      if(loadNote){ loadtxt.textContent = loadNote; return; }
       var el = Math.round((Date.now() - started) / 1000);
       if(total > 1){ loadtxt.textContent = 'بنجهّز ' + total + ' صور… (' + el + ' ث)'; }
       else { loadtxt.textContent = 'بنجهّز صورتك… (' + el + ' ث)'; }
     }, 500);
 
+    /* One image: Puter models fall back to a cheaper one, then to the free
+       generator, when Puter says the balance is not enough. */
+    function puterImage(idx, mid){
+      return Promise.resolve()
+        .then(function(){ return puter.ai.txt2img(sent, buildOptions(mid, idx, genSeed)); })
+        .then(function(res){
+          var src = extractSrc(res);
+          if(!src) throw new Error('no image returned');
+          return preload(src).then(function(){ return { src: src, model: mid }; });
+        })
+        .catch(function(err){
+          if(classify(err) !== 'funds') throw err;
+          var cheap = pickFallback(mid);
+          if(cheap){
+            console.warn('[img] low balance on ' + mid + ', retrying with ' + cheap);
+            fallbackUsed = cheap;
+            return puterImage(idx, cheap);
+          }
+          if(mode === 'edit'){
+            var eb = new Error('edit needs balance');
+            eb.editBalance = true;
+            throw eb;
+          }
+          console.warn('[img] low balance on ' + mid + ', switching to the free generator');
+          fallbackUsed = FREE_ID;
+          return freeImage(sent, idx, genSeed).then(function(src){ return { src: src, model: FREE_ID }; });
+        });
+    }
+
+    function oneImage(idx, mid){
+      if(isFree(mid)) return freeImage(sent, idx, genSeed).then(function(src){ return { src: src, model: FREE_ID }; });
+      return puterImage(idx, mid);
+    }
+
     var chain = Promise.resolve();
     for(var i = 0; i < total; i++){
       (function(idx){
         chain = chain.then(function(){
+          loadNote = '';
           if(total > 1){ loadtxt.textContent = 'بنجهّز صورة ' + (idx + 1) + ' من ' + total + '…'; }
-          var opts = buildOptions(modelId, idx);
-          return Promise.resolve()
-            .then(function(){ return puter.ai.txt2img(sent, opts); })
-            .then(function(res){
-              var src = extractSrc(res);
-              if(!src) throw new Error('no image returned');
-              return preload(src).then(function(){ return src; });
-            })
-            .then(function(src){
-              results.push(src);
-              if(results.length === 1){ showResult(src, prompt, modelId); }
+          return oneImage(idx, modelId)
+            .then(function(r){
+              results.push(r.src);
+              if(results.length === 1){ showResult(r.src, prompt, r.model, built.text, built.translated); }
               else { renderGrid(); }
-              addHistory(src, prompt, modelId);
+              addHistory(r.src, prompt, r.model, built.text);
             })
             .catch(function(err){
               console.error('[img] image failed:', err);
@@ -996,10 +1533,16 @@
     chain
       .then(function(){
         if(results.length > 1){ renderGrid(); }
+        if(fallbackUsed && results.length){
+          fallbackNote.hidden = false;
+          fallbackNote.textContent = isFree(fallbackUsed)
+            ? 'رصيد Puter مش كافي للموديل اللي اخترته، فاستخدمت المولّد المجاني.'
+            : 'رصيد Puter مش كافي للموديل اللي اخترته، فاستخدمت ' + modelLabel(fallbackUsed) + ' الأوفر.';
+        }
       })
       .catch(function(err){
         console.error('[img] generation failed:', err);
-        var kind = classify(err);
+        var kind = (err && err.editBalance) ? 'editBalance' : (err && err.freeLimit ? 'freeLimit' : classify(err));
         setAlert(kind, err);
         if(kind === 'model' || kind === 'funds' || kind === 'photoModel'){
           alertDesc.textContent += ' (الموديل: ' + modelLabel(modelId) + ')';
@@ -1007,7 +1550,9 @@
       })
       .then(function(){
         clearInterval(tick);
+        loadNote = '';
         loadtxt.textContent = 'بنجهّز صورتك…';
+        if(seedRaw === '' && results.length){ seedEl.value = String(genSeed); }
         setBusy(false); showLoading(false);
         if(mode === 'edit' && inputPreview && currentSrc){ origEl.src = inputPreview; origRowEl.hidden = false; }
         refreshPill();
@@ -1060,7 +1605,47 @@
     });
   }
 
+  function expandLocal(text){
+    var add = (mode === 'edit')
+      ? '، بتفاصيل أوضح ومن غير ما تتغير ملامح الشخص'
+      : '، إضاءة طبيعية دافئة، تصوير احترافي بتفاصيل عالية، عمق ميدان ضحل، ألوان متناسقة، خلفية بسيطة، جودة عالية';
+    return Promise.resolve(String(text).replace(/[\s.،]+$/, '') + add);
+  }
+
+  function improvePrompt(){
+    if(busy) return;
+    var text = promptEl.value.trim();
+    if(!text){ setAlert('improveEmpty'); promptEl.focus(); return; }
+    clearAlert();
+    improveBtn.disabled = true;
+    improveLabel.textContent = 'بظبّط الوصف…';
+    var instr = (mode === 'edit') ? EXPAND_EDIT_INSTRUCTION : EXPAND_INSTRUCTION;
+    var cached = txGet('exp:' + instr.slice(0, 12) + text);
+    var work = cached ? Promise.resolve(cached) : ask(instr, text).then(function(out){
+      txSet('exp:' + instr.slice(0, 12) + text, out);
+      return out;
+    }).catch(function(err){
+      /* No LLM without an account: add photographic detail in Arabic instead. */
+      console.warn('[img] expand unavailable, adding detail locally: ' + (err && err.message));
+      return expandLocal(text);
+    });
+    work.then(function(out){
+      promptEl.value = out.slice(0, 900);
+      clearAlert();
+    }).catch(function(err){
+      console.warn('[img] improve failed', err);
+      setAlert('improveFail', err);
+    }).then(function(){
+      improveBtn.disabled = false;
+      improveLabel.textContent = 'حسّن الوصف';
+    });
+  }
+
   goBtn.addEventListener('click', generate);
+  improveBtn.addEventListener('click', improvePrompt);
+  modelSel.addEventListener('change', function(){ syncFreeOption(mode === 'edit'); refreshModelHint(); });
+  ratioSel.addEventListener('change', function(){ ratioTouched = true; });
+  seedNew.addEventListener('click', function(){ seedEl.value = ''; seedEl.focus(); clearAlert(); });
   modeGenBtn.addEventListener('click', function(){ setMode('gen'); });
   modeEditBtn.addEventListener('click', function(){ setMode('edit'); });
   origBtn.addEventListener('click', toggleOriginal);
@@ -1074,8 +1659,8 @@
   window.addEventListener('load', function(){
     refreshPill();
     setMode('gen');
+    refreshModelHint();
     loadSaved();
-    if(window.__puterFailed) setAlert('load');
   });
   setTimeout(refreshPill, 1200);
   setTimeout(refreshPill, 4000);
