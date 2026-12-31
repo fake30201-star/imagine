@@ -272,22 +272,27 @@ body{
                   to{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*9))}}
 
 /* ---------------------------------------------------------- falling petals */
-.fall{position:absolute;top:0;left:var(--x);width:calc(var(--u)*var(--sz));height:auto;
-  z-index:4;pointer-events:none;opacity:0;
-  animation:fall var(--dur) linear infinite;animation-delay:calc(8s + var(--delay));
-  filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.6) rgba(0,0,0,.3))}
-@keyframes fall{
-  0%{transform:translate3d(0,calc(var(--u)*-12),0) rotate(0deg);opacity:0}
-  6%{opacity:.85}
-  50%{transform:translate3d(calc(var(--u)*var(--dx)*.55),calc(var(--u)*52),0) rotate(calc(var(--rot)*.5))}
-  90%{opacity:.55}
-  100%{transform:translate3d(calc(var(--u)*var(--dx)),calc(var(--u)*118),0) rotate(var(--rot));opacity:0}}
+/* ---------------------------------------------------------- falling petals */
+.petals{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.pt{position:absolute;top:0;left:var(--x);width:calc(var(--u)*var(--sz));will-change:transform;
+  transform:translate3d(calc(var(--dx,0)*2px*var(--k)),calc(var(--dy,0)*2px*var(--k)),0)}
+.pt-fall{will-change:transform;animation:ptFall var(--dur) linear var(--delay) infinite}
+.pt-sway{will-change:transform;animation:ptSway var(--sway) ease-in-out var(--delay) infinite alternate}
+.pt-rot{display:block;width:100%;height:auto;will-change:transform;
+  animation:ptRot var(--rotdur) linear var(--delay) infinite}
+@keyframes ptFall{from{transform:translate3d(0,-26vh,0)}to{transform:translate3d(0,120vh,0)}}
+@keyframes ptSway{from{transform:translate3d(calc(var(--u)*var(--sw)*-1),0,0)}
+                  to{transform:translate3d(calc(var(--u)*var(--sw)),0,0)}}
+@keyframes ptRot{from{transform:rotate(0deg)}to{transform:rotate(var(--rot))}}
+.pt[data-d="near"] .pt-rot{filter:drop-shadow(0 calc(var(--u)*.2) calc(var(--u)*.45) rgba(0,0,0,.45))}
+.pt[data-d="far"] .pt-rot{filter:blur(.7px)}
+.pt[data-d="far"]{opacity:.72}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important}
   .wrap,.leaf,.rose,.bow-band,.bow-knot,.bow-tail,.letter,.halo,.tag{opacity:1!important;transform:none!important}
   .tag-msg{clip-path:none!important}
-  .env-layer,.fall{display:none!important}
+  .env-layer,.petals{display:none!important}
 }
 
 /* --- depth planes --- */
@@ -304,13 +309,8 @@ body{
 .tilt3d{transform:perspective(900px) rotateY(calc(var(--dx,0)*1.7deg)) rotateX(calc(var(--dy,0)*-1.5deg));
   transform-style:preserve-3d;will-change:transform;transform-origin:50% 0}
 /* --- petals on depth planes --- */
-.fallw{position:absolute;top:0;left:var(--x);width:calc(var(--u)*var(--sz));will-change:transform;
-  transform:translate3d(calc(var(--dx,0)*2px*var(--k)),calc(var(--dy,0)*2px*var(--k)),0)}
-.fallw>.fall{position:relative;left:0;top:0;width:100%;height:auto}
-.fallw[data-d="far"]>.fall{filter:blur(.45px);opacity:.85}
-.fallw[data-d="near"]>.fall{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 @media (prefers-reduced-motion:reduce){
-  .pl,.pl-in,.tilt3d,.fallw{animation:none!important;transform:none!important;opacity:1!important}
+  .pl,.pl-in,.tilt3d{animation:none!important;transform:none!important;opacity:1!important}
 }
 </style>
 </head>
@@ -438,24 +438,26 @@ body{
     <div class="env-front env-layer" aria-hidden="true"></div>
   </div>
 
-  <div class="fallw" data-d="near" style="--x:9%;--sz:3.55;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:-9;--dur:17s;--delay:5.5s;--rot:200deg"><use href="#ptA1"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:12%;--sz:2.51;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:7;--dur:23s;--delay:0.8s;--rot:240deg"><use href="#ptA2"/></svg></div>
-<div class="fallw" data-d="far" style="--x:18%;--sz:2.67;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:7;--dur:15s;--delay:3.4s;--rot:320deg"><use href="#ptA3"/></svg></div>
-<div class="fallw" data-d="near" style="--x:26%;--sz:4.18;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:7;--dur:17s;--delay:8.8s;--rot:200deg"><use href="#ptA4"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:32%;--sz:3.17;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:-7;--dur:17s;--delay:0.7s;--rot:280deg"><use href="#ptA5"/></svg></div>
-<div class="fallw" data-d="far" style="--x:36%;--sz:2.86;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:9;--dur:23s;--delay:4.3s;--rot:240deg"><use href="#ptA1"/></svg></div>
-<div class="fallw" data-d="near" style="--x:44%;--sz:4.2;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:7;--dur:17s;--delay:5.2s;--rot:200deg"><use href="#ptA2"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:50%;--sz:3.66;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:5;--dur:21s;--delay:9.5s;--rot:280deg"><use href="#ptA3"/></svg></div>
-<div class="fallw" data-d="far" style="--x:54%;--sz:3.55;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:-7;--dur:19s;--delay:4.2s;--rot:240deg"><use href="#ptA4"/></svg></div>
-<div class="fallw" data-d="near" style="--x:61%;--sz:3.49;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:9;--dur:21s;--delay:12.3s;--rot:320deg"><use href="#ptA5"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:67%;--sz:4.46;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:-7;--dur:15s;--delay:7.2s;--rot:280deg"><use href="#ptA1"/></svg></div>
-<div class="fallw" data-d="far" style="--x:74%;--sz:2.77;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:-9;--dur:15s;--delay:13.5s;--rot:360deg"><use href="#ptA2"/></svg></div>
-<div class="fallw" data-d="near" style="--x:79%;--sz:4.99;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:-5;--dur:19s;--delay:4.8s;--rot:360deg"><use href="#ptA3"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:85%;--sz:4.05;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:-5;--dur:15s;--delay:11.8s;--rot:320deg"><use href="#ptA4"/></svg></div>
-<div class="fallw" data-d="far" style="--x:88%;--sz:2.0;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:9;--dur:25s;--delay:9.8s;--rot:360deg"><use href="#ptA5"/></svg></div>
-<div class="fallw" data-d="near" style="--x:78%;--sz:4.85;--k:3.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:9;--dur:19s;--delay:10.0s;--rot:280deg"><use href="#ptA1"/></svg></div>
-<div class="fallw" data-d="mid" style="--x:69%;--sz:3.32;--k:2.0"><svg class="fall" viewBox="0 0 120 156" style="--dx:5;--dur:17s;--delay:8.6s;--rot:200deg"><use href="#ptA2"/></svg></div>
-<div class="fallw" data-d="far" style="--x:15%;--sz:2.4;--k:1.1"><svg class="fall" viewBox="0 0 120 156" style="--dx:5;--dur:25s;--delay:3.5s;--rot:320deg"><use href="#ptA3"/></svg></div>
+  <div class="petals" aria-hidden="true">
+<div class="pt" data-d="near" style="--x:4.0%;--sz:4.70;--k:3.0;--dur:12.4s;--delay:-0.8s;--sway:3.3s;--sw:3.19;--rotdur:12.4s;--rot:-375deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA1"/></svg></div></div></div>
+<div class="pt" data-d="near" style="--x:6.4%;--sz:5.18;--k:3.0;--dur:12.8s;--delay:-8.2s;--sway:2.9s;--sw:3.22;--rotdur:12.8s;--rot:-290deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA2"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:14.2%;--sz:3.63;--k:2.0;--dur:17.8s;--delay:-5.6s;--sway:4.2s;--sw:1.99;--rotdur:17.8s;--rot:-341deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA3"/></svg></div></div></div>
+<div class="pt" data-d="near" style="--x:18.2%;--sz:4.59;--k:3.0;--dur:11.2s;--delay:-10.7s;--sway:3.0s;--sw:3.21;--rotdur:11.2s;--rot:254deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA4"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:26.7%;--sz:2.00;--k:1.1;--dur:25.5s;--delay:-14.4s;--sway:4.4s;--sw:1.65;--rotdur:25.5s;--rot:263deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA5"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:28.7%;--sz:3.64;--k:2.0;--dur:17.3s;--delay:-2.0s;--sway:3.2s;--sw:2.02;--rotdur:17.3s;--rot:355deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA1"/></svg></div></div></div>
+<div class="pt" data-d="near" style="--x:34.3%;--sz:4.40;--k:3.0;--dur:11.2s;--delay:-2.1s;--sway:2.8s;--sw:3.24;--rotdur:11.2s;--rot:-271deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA2"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:42.2%;--sz:3.20;--k:2.0;--dur:18.6s;--delay:-16.1s;--sway:3.6s;--sw:1.88;--rotdur:18.6s;--rot:-150deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA3"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:48.8%;--sz:3.57;--k:2.0;--dur:20.0s;--delay:-2.9s;--sway:3.4s;--sw:1.81;--rotdur:20.0s;--rot:-161deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA4"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:51.4%;--sz:2.01;--k:1.1;--dur:28.3s;--delay:-16.5s;--sway:4.3s;--sw:1.60;--rotdur:28.3s;--rot:-174deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA5"/></svg></div></div></div>
+<div class="pt" data-d="near" style="--x:55.7%;--sz:4.90;--k:3.0;--dur:12.1s;--delay:-1.6s;--sway:3.6s;--sw:2.96;--rotdur:12.1s;--rot:375deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA1"/></svg></div></div></div>
+<div class="pt" data-d="near" style="--x:61.8%;--sz:4.93;--k:3.0;--dur:11.9s;--delay:-7.5s;--sway:3.2s;--sw:2.78;--rotdur:11.9s;--rot:-193deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA2"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:68.0%;--sz:3.65;--k:2.0;--dur:17.6s;--delay:-0.7s;--sway:3.3s;--sw:2.14;--rotdur:17.6s;--rot:-178deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA3"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:75.5%;--sz:2.17;--k:1.1;--dur:28.9s;--delay:-5.1s;--sway:4.8s;--sw:1.25;--rotdur:28.9s;--rot:229deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA4"/></svg></div></div></div>
+<div class="pt" data-d="mid" style="--x:79.6%;--sz:3.16;--k:2.0;--dur:16.9s;--delay:-15.5s;--sway:4.1s;--sw:2.19;--rotdur:16.9s;--rot:-226deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA5"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:82.3%;--sz:2.01;--k:1.1;--dur:25.9s;--delay:-13.7s;--sway:3.9s;--sw:1.37;--rotdur:25.9s;--rot:-226deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA1"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:91.6%;--sz:2.06;--k:1.1;--dur:25.0s;--delay:-23.1s;--sway:4.2s;--sw:1.37;--rotdur:25.0s;--rot:-309deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA2"/></svg></div></div></div>
+<div class="pt" data-d="far" style="--x:94.4%;--sz:2.25;--k:1.1;--dur:26.2s;--delay:-19.1s;--sway:4.5s;--sw:1.12;--rotdur:26.2s;--rot:-280deg"><div class="pt-fall"><div class="pt-sway"><svg class="pt-rot" viewBox="0 0 120 156"><use href="#ptA3"/></svg></div></div></div>
+</div>
 </div>
 
 <div class="grain"></div>
