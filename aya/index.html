@@ -41,7 +41,11 @@ const CONFIG = {
   };
   function fit() {                       // shrink a long name so it stays inside the tag
     const n = document.querySelector(".tag-name");
-    const max = n.parentElement.parentElement.clientWidth - n.parentElement.parentElement.clientWidth * 0.16;
+    if (!n) return;
+    n.style.fontSize = "";               // always measure from the stylesheet size, never from an already shrunk one
+    const p = n.parentElement.parentElement;
+    const max = p.clientWidth - p.clientWidth * 0.16;
+    if (!(max > 0)) return;              // transient zero-width layout (rotation, resize storm) - leave the name alone
     let fs = parseFloat(getComputedStyle(n).fontSize), i = 0;
     while (n.getBoundingClientRect().width > max && i++ < 60) {
       fs *= 0.96; n.style.fontSize = fs + "px";
