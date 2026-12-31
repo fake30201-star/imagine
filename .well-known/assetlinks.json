@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fake30201star.imagine",
+      "sha256_cert_fingerprints": [
+        "27:E3:38:B0:CC:49:5F:7E:B8:15:83:E6:A8:D6:F3:85:8B:29:79:34:6F:93:0A:C0:1B:FD:2B:63:83:5F:FC:C9"
+      ]
+    }
+  }
+]
