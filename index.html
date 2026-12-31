@@ -194,6 +194,25 @@
   .origbtn img{width:38px;height:38px;border-radius:8px;object-fit:cover;display:block}
   .origbtn[aria-pressed="true"]{border-color:rgba(139,92,246,.7);color:#fff;box-shadow:0 0 0 2px rgba(139,92,246,.2)}
   .orighint{font-size:11px;color:var(--muted);flex:1;min-width:0}
+  .gallery{margin-top:20px}
+  .ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
+  .ghead h2{margin:0}
+  .gcount{font-size:11.5px;color:var(--muted);font-weight:400}
+  .gclear{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:11.5px;padding:6px 11px;border-radius:999px;cursor:pointer}
+  .gclear:active{border-color:rgba(239,68,68,.5);color:#fca5a5}
+  .ghint{font-size:11.5px;color:var(--muted);margin:0 2px 10px;line-height:1.5}
+  .ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .ggrid button{padding:0;border:1px solid var(--line);background:#0c1017;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:1/1}
+  .ggrid img{width:100%;height:100%;object-fit:cover;display:block}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(4,6,10,.97);display:flex;flex-direction:column;padding:12px}
+  .lbbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .lbspacer{flex:1}
+  .lbbtn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:12.5px;padding:8px 14px;border-radius:11px;cursor:pointer}
+  .lbbtn.danger{border-color:rgba(239,68,68,.4);color:#fca5a5;background:rgba(239,68,68,.1)}
+  #lbClose{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font-size:19px;line-height:1;cursor:pointer}
+  .lbwrap{flex:1;min-height:0;display:grid;place-items:center}
+  #lbImg{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
+  .lbcap{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;max-height:44px;overflow:hidden}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -378,6 +397,26 @@
     <div class="row" id="row"></div>
   </section>
 
+  <section class="gallery" id="gallery">
+    <div class="ghead">
+      <h2>صوري <span class="gcount" id="gcount"></span></h2>
+      <button class="gclear" id="gclear" type="button" hidden>مسح الكل</button>
+    </div>
+    <p class="ghint" id="ghint">الصور بتتحفظ على جهازك وتفضل موجودة لما ترجع تفتح التطبيق.</p>
+    <div class="ggrid" id="ggrid"></div>
+  </section>
+
+  <div class="lb" id="lb" hidden role="dialog" aria-label="الصورة">
+    <div class="lbbar">
+      <button id="lbClose" type="button" aria-label="قفل">×</button>
+      <div class="lbspacer"></div>
+      <button class="lbbtn" id="lbDl" type="button">تحميل</button>
+      <button class="lbbtn danger" id="lbDel" type="button">حذف</button>
+    </div>
+    <div class="lbwrap"><img id="lbImg" alt=""></div>
+    <div class="lbcap" id="lbCap"></div>
+  </div>
+
   <footer>الصور بتتولد مجانًا عن طريق <a href="https://puter.com" target="_blank" rel="noopener">Puter</a></footer>
 </div>
 
@@ -400,6 +439,9 @@
   var photoTitleEl = $('#photoTitle'), photoSubEl = $('#photoSub');
   var ratioSel = $('#ratio'), qualitySel = $('#quality'), countSel = $('#countSel'), seedEl = $('#seed'), negEl = $('#neg');
   var gridEl = $('#grid'), origRowEl = $('#origRow'), origBtn = $('#origBtn'), origEl = $('#orig'), chainBtn = $('#chain');
+  var galleryEl = $('#gallery'), ggridEl = $('#ggrid'), gcountEl = $('#gcount'), gclearEl = $('#gclear'), ghintEl = $('#ghint');
+  var lbEl = $('#lb'), lbImgEl = $('#lbImg'), lbCapEl = $('#lbCap'), lbClose = $('#lbClose'), lbDl = $('#lbDl'), lbDel = $('#lbDel');
+  var saved = [], lbItem = null, dbPromise = null;
 
   var mode = 'gen';
   var inputB64 = '', inputType = '', inputPreview = '', inputName = '';
@@ -456,7 +498,9 @@
     photoBig:{cls:'warn', t:'الصورة كبيرة أوي', d:'اختار صورة أصغر من 8 ميجا، أو صغّرها وجرب تاني.'},
     photoType:{cls:'warn', t:'الملف ده مش صورة', d:'اختار صورة بصيغة JPG أو PNG أو WEBP.'},
     photoRead:{cls:'warn', t:'مش قادر أقرا الصورة دي', d:'جرب صورة تانية من المعرض.'},
-    photoModel:{cls:'warn', t:'الموديل ده مش بيفهم الصور', d:'اختار موديل بيقبل صورة زي Nano Banana، أو سيبه «تلقائي».'}
+    photoModel:{cls:'warn', t:'الموديل ده مش بيفهم الصور', d:'اختار موديل بيقبل صورة زي Nano Banana، أو سيبه «تلقائي».'},
+    storageFull:{cls:'warn', t:'مساحة الجهاز امتلت', d:'مش قادر أحفظ الصورة الجديدة. امسح صور قديمة من «صوري» وجرب تاني.', act:'افتح صوري'},
+    storageOff:{cls:'warn', t:'الحفظ مش شغال في المتصفح ده', d:'الصور هتظهر في الجلسة دي بس ومش هتتحفظ بعد ما تقفل التطبيق.'}
   };
 
   function hasPuter(){ return !!(window.puter && puter.ai && typeof puter.ai.txt2img === 'function'); }
@@ -487,7 +531,13 @@
     alertDesc.textContent = m.d;
     if(m.act){
       alertAct.hidden = false; alertAct.textContent = m.act;
-      alertAct.onclick = function(){ signInThenGenerate(); };
+      alertAct.onclick = function(){
+        if(kind === 'storageFull'){
+          try{ galleryEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){}
+        } else {
+          signInThenGenerate();
+        }
+      };
     } else { alertAct.hidden = true; alertAct.onclick = null; }
     var msg = err ? String((err && (err.message || err.error || err.msg)) || err) : '';
     if(msg && kind !== 'empty'){ alertMore.hidden = false; alertCode.textContent = msg.slice(0, 500); }
@@ -694,29 +744,181 @@
   function addHistory(src, prompt, modelId){
     history.unshift({src:src, prompt:prompt, model:modelId || ''});
     if(history.length > 8) history.length = 8;
-    renderHistory();
+    saveImage(src, prompt, modelId);
   }
 
   function renderHistory(){
     rowEl.innerHTML = '';
-    if(!history.length){ histEl.hidden = true; return; }
+    if(!saved.length){ histEl.hidden = true; return; }
     histEl.hidden = false;
-    history.forEach(function(item, idx){
+    saved.slice(0, 12).forEach(function(item, idx){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'thumb';
       b.setAttribute('aria-label', 'صورة ' + (idx + 1));
-      if(item.src === currentSrc) b.setAttribute('aria-current', 'true');
       var im = document.createElement('img');
-      im.src = item.src; im.alt = ''; im.loading = 'lazy';
+      im.src = item.url; im.alt = ''; im.loading = 'lazy';
       b.appendChild(im);
-      b.onclick = function(){
-        showResult(item.src, item.prompt, item.model);
-        [].forEach.call(rowEl.children, function(c){ c.removeAttribute('aria-current'); });
-        b.setAttribute('aria-current', 'true');
-      };
+      b.onclick = function(){ showResult(item.url, item.prompt, item.model); };
       rowEl.appendChild(b);
     });
   }
+
+  /* ---- persistent gallery (IndexedDB) ---- */
+  var DB_NAME = 'imagine-images', DB_STORE = 'images';
+
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise(function(res, rej){
+      if(!('indexedDB' in window)){ rej(new Error('no indexeddb')); return; }
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(DB_STORE)){
+          var st = db.createObjectStore(DB_STORE, { keyPath: 'id', autoIncrement: true });
+          st.createIndex('ts', 'ts');
+        }
+      };
+      req.onsuccess = function(){ res(req.result); };
+      req.onerror = function(){ rej(req.error); };
+    });
+    return dbPromise;
+  }
+
+  function dbRun(mode, fn){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(DB_STORE, mode);
+        var out = fn(tx.objectStore(DB_STORE));
+        tx.oncomplete = function(){ res(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = function(){ rej(tx.error); };
+        tx.onabort = function(){ rej(tx.error); };
+      });
+    });
+  }
+
+  function saveImage(src, prompt, modelId){
+    return fetch(src).then(function(r){
+      if(!r.ok) throw new Error('fetch ' + r.status);
+      return r.blob();
+    }).then(function(blob){
+      return dbRun('readwrite', function(st){
+        return st.add({ blob: blob, prompt: prompt || '', model: modelId || '', kind: mode, ts: Date.now() });
+      });
+    }).then(function(){ return loadSaved(); })
+      .catch(function(err){
+        console.warn('[img] save failed', err);
+        var quota = err && (err.name === 'QuotaExceededError' || String(err).indexOf('Quota') >= 0);
+        setAlert(quota ? 'storageFull' : 'storageOff', err);
+      });
+  }
+
+  function loadSaved(){
+    return dbRun('readonly', function(st){ return st.getAll(); }).then(function(rows){
+      saved.forEach(function(it){ if(it.url) URL.revokeObjectURL(it.url); });
+      saved = (rows || []).sort(function(a, b){ return b.ts - a.ts; }).map(function(r){
+        return { id: r.id, url: URL.createObjectURL(r.blob), prompt: r.prompt, model: r.model, kind: r.kind, ts: r.ts };
+      });
+      renderHistory();
+      renderGallery();
+    }).catch(function(err){ console.warn('[img] gallery load failed', err); });
+  }
+
+  function renderGallery(){
+    ggridEl.innerHTML = '';
+    gclearEl.hidden = !saved.length;
+    gcountEl.textContent = saved.length ? (saved.length + ' صورة') : '';
+    if(!saved.length){
+      var p = document.createElement('p');
+      p.className = 'ghint';
+      p.style.gridColumn = '1 / -1';
+      p.textContent = 'لسه مفيش صور محفوظة. أي صورة تولّدها أو تعدّلها هتتحفظ هنا وتفضل موجودة.';
+      ggridEl.appendChild(p);
+      return;
+    }
+    saved.forEach(function(item){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'افتح الصورة');
+      var im = document.createElement('img');
+      im.src = item.url; im.alt = ''; im.loading = 'lazy';
+      b.appendChild(im);
+      b.onclick = function(){ openLightbox(item); };
+      ggridEl.appendChild(b);
+    });
+    updateQuota();
+  }
+
+  function updateQuota(){
+    if(!navigator.storage || !navigator.storage.estimate) return;
+    navigator.storage.estimate().then(function(e){
+      if(!e || !e.quota) return;
+      var used = e.usage || 0;
+      var pct = Math.min(99, Math.round(used / e.quota * 100));
+      var mb = (used / 1048576).toFixed(1);
+      gcountEl.textContent = saved.length + ' صورة · ' + mb + ' ميجا (' + pct + '%)';
+      if(pct >= 85){
+        ghintEl.textContent = 'المساحة قربت تخلص (' + pct + '%). امسح صور قديمة عشان تقدر تحفظ جديدة.';
+      }
+    }).catch(function(){});
+  }
+
+  function openLightbox(item){
+    lbItem = item;
+    lbImgEl.src = item.url;
+    lbCapEl.textContent = item.prompt || '';
+    lbEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox(){
+    lbEl.hidden = true;
+    lbItem = null;
+    document.body.style.overflow = '';
+  }
+
+  function downloadUrl(src){
+    var d = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var name = 'ai-image-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+    fetch(src).then(function(r){
+      if(!r.ok) throw new Error('fetch ' + r.status);
+      return r.blob();
+    }).then(function(b){
+      var ext = (b.type.split('/')[1] || 'png').replace('jpeg', 'jpg').split('+')[0];
+      var u = URL.createObjectURL(b);
+      var a = document.createElement('a');
+      a.href = u; a.download = name + '.' + ext;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 15000);
+    }).catch(function(){
+      var a = document.createElement('a');
+      a.href = src; a.download = name + '.png'; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  function deleteItem(item){
+    if(!item) return;
+    dbRun('readwrite', function(st){ return st.delete(item.id); }).then(function(){
+      if(lbItem && lbItem.id === item.id) closeLightbox();
+      return loadSaved();
+    }).catch(function(err){ console.warn('[img] delete failed', err); });
+  }
+
+  function clearGallery(){
+    if(!saved.length) return;
+    if(!window.confirm('تمسح كل الصور المحفوظة؟ مش هينفع ترجعها تاني.')) return;
+    dbRun('readwrite', function(st){ return st.clear(); }).then(function(){
+      closeLightbox();
+      return loadSaved();
+    }).catch(function(err){ console.warn('[img] clear failed', err); });
+  }
+
+  lbClose.addEventListener('click', closeLightbox);
+  lbEl.addEventListener('click', function(e){ if(e.target === lbEl || e.target.classList.contains('lbwrap')) closeLightbox(); });
+  lbDl.addEventListener('click', function(){ if(lbItem) downloadUrl(lbItem.url); });
+  lbDel.addEventListener('click', function(){ deleteItem(lbItem); });
+  gclearEl.addEventListener('click', clearGallery);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !lbEl.hidden) closeLightbox(); });
 
   function setBusy(on){
     busy = on;
@@ -863,6 +1065,7 @@
   window.addEventListener('load', function(){
     refreshPill();
     setMode('gen');
+    loadSaved();
     if(window.__puterFailed) setAlert('load');
   });
   setTimeout(refreshPill, 1200);
